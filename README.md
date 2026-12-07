@@ -168,6 +168,66 @@ Required fields: `menu.menu_id`, `header.title_text_color`,
 The menu ID of a WordPress menu chosen with `-menu-slug` (or interactively)
 overrides `menu.menu_id`.
 
+### `templates/<year>.layout.json` (imported from Divi, optional)
+
+The page structure: every section, row and module of the page designed in
+Divi. Film data is marked as slots and the colours point to
+`templates/<year>.json`. When the file exists next to the template (or is
+named with `-layout`), film pages are built from it. Without it, the
+built-in layout (`internal/services/templates/*.tmpl`) is used, which is the
+2026 design. The layout's Divi presets and global colours also go into
+`divi_template.json`.
+
+**Exporting from Divi.** Open one finished film page of the new edition in
+the Visual Builder and use *Portability → Export*. The page must contain the
+header, menu, content and footer sections. Theme Builder exports are not
+supported.
+
+**Importing:**
+
+```bash
+# Preview: prints the detection report, writes nothing
+./excentrico-tools-go -menu import-divi -divi-film "template 2027.json" -year 2027 -dry-run
+# Write templates/2027.json and templates/2027.layout.json
+./excentrico-tools-go -menu import-divi -divi-film "template 2027.json" -year 2027
+```
+
+The import works offline and does not need `configuration.json`. Existing
+files are only replaced with `-force`. `-divi-entry <id>` picks the page
+when the export holds several, and `-allow-partial` writes the files even
+when required parts were not detected.
+
+The report lists every detected section, film slot (title, subhead,
+background image, credits, synopsis, content notes, director
+name/image/bio, gallery, button text) and colour reference, with the value
+found on the exported page. **Review it**: with one sample page, film data
+is recognised by pattern rules:
+
+- The header and menu are full-width sections with a header or menu module.
+- In the content section, the text modules headed *FICHA* and *SINOPSIS*
+  and the one starting with *NDC* are recognised. Each director row (image
+  plus text) is repeated once per director. The content-notes module is
+  left out when a film has no notes.
+- The footer is the section with `global_module` or the social and search
+  modules. Its *convocatoria* button gets the `convocatoria <year>` text.
+
+Everything else, such as extra buttons, social links or gradients, is kept
+exactly as designed. When a pattern misses, set the module's or section's
+**admin label** in Divi to `xc:<role>` and export again. The roles are
+`xc:header`, `xc:menu`, `xc:contenido`, `xc:footer`, `xc:credits`,
+`xc:synopsis`, `xc:content_notes`, `xc:director`, `xc:gallery` and
+`xc:button`. `xc:static` keeps a node as it is.
+
+**Checking.** `-check -year 2027` also validates both files, including that
+every colour reference exists and that a test page renders.
+
+Layout schema (decoded strictly, `version` 1): `source` (export file,
+entry, date), `presets`, `global_colors` and `nodes`. A node is
+`{tag, attrs: [[key, value]…], children}` or a text node `{text}` /
+`{content: "…{{slot}}…"}`. Its bindings are `slots` (attribute → film
+slot), `refs` (attribute → `templates/<year>.json` path), `repeat:
+"directors"` and `when: "<slot>"`.
+
 ### `metadata/<year>.json` (optional)
 
 Used for the film caption:
@@ -183,20 +243,30 @@ Dates must be in `YYYY-MM-DD` format; an invalid date fails that film.
 ## 7. Usage
 
 ```text
+  -allow-partial
+    	import-divi: write the files even when required parts were not detected
   -check
     	Check WordPress auth, Turso connectivity and the sheet header row, then exit
   -create-config
     	Create a default configuration file
   -debug
     	Write debug events to the log file
+  -divi-entry string
+    	import-divi: page key to import when the export holds several pages
+  -divi-film string
+    	import-divi: Divi export (Portability JSON) of one film page
   -dry-run
     	Read the sheet and report what would be processed; no downloads, uploads or writes
   -embed-images
     	Embed images as base64 in divi_template.json (use -embed-images=false for URL-only, much smaller files) (default true)
   -film string
     	Process only the film with this TÍTULO ORIGINAL (case-insensitive)
+  -force
+    	import-divi: overwrite existing templates/<year>.json and .layout.json
+  -layout string
+    	Path to a Divi layout file (default: templates/<year>.layout.json when it exists)
   -menu string
-    	Action to run: configuration | process
+    	Action to run: configuration | process | import-divi
   -menu-slug string
     	WordPress navigation menu slug; its ID overrides menu.menu_id from the template
   -nav-menu string
@@ -293,6 +363,7 @@ golangci-lint run ./...           # blocking in CI (.golangci.yml)
 
 ```text
 main.go                    flags, prompts, template/metadata loading, run()
+divi_import.go             import-divi action, template/layout -check
 internal/app               App wiring, sheet read, film loop, -check
 internal/film              per-film pipeline + consumer interfaces (deps.go)
 internal/sheet             sheet schema: columns, Film, directors, edition filter
@@ -300,8 +371,10 @@ internal/drive             Drive folder listing/download/resize
 internal/wordpress         media upload, post create/update
 internal/services          API clients (WordPress, Drive, Sheets, Turso, images),
                            media cache, Divi rendering (templates/*.tmpl)
+internal/divi              Divi shortcode parser, export reader, importer,
+                           layout schema and renderer
 internal/config, logger, debug, models, utils
-templates/, metadata/      per-year Divi template and caption data
+templates/, metadata/      per-year Divi template, layout and caption data
 docs/plan/, plans/         refactor plan
 ```
 
