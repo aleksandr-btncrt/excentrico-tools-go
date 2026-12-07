@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excentrico Tools Go - User Manual</title>
+<style>
+  :root {
+    --primary: #69203b;
+    --accent: #f3a0d6;
+    --soft: #f4e3f3;
+    --text: #2b2b2b;
+    --muted: #666;
+    --border: #e3d3e0;
+    --code-bg: #faf5f9;
+    --ok: #2e7d32;
+    --warn: #b26a00;
+    --bad: #b00020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    line-height: 1.6;
+    background: #fff;
+  }
+  header.top {
+    background: linear-gradient(90deg, #69203b 0%, #a05e97 50%, #f3a0d6 100%);
+    color: #fff;
+    padding: 2.2rem 2rem 1.8rem;
+  }
+  header.top h1 { margin: 0 0 .3rem; font-size: 2rem; letter-spacing: .02em; }
+  header.top p { margin: 0; opacity: .92; }
+  .layout { display: flex; max-width: 1200px; margin: 0 auto; }
+  nav.toc {
+    position: sticky; top: 0; align-self: flex-start;
+    width: 260px; flex-shrink: 0;
+    max-height: 100vh; overflow-y: auto;
+    padding: 1.5rem 1rem 2rem 1.5rem;
+    border-right: 1px solid var(--border);
+    font-size: .92rem;
+  }
+  nav.toc h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 .6rem; }
+  nav.toc ol { padding-left: 1.2rem; margin: 0; }
+  nav.toc li { margin: .25rem 0; }
+  nav.toc ol ol { font-size: .88rem; margin-top: .2rem; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--primary); text-decoration: underline; }
+  main { flex: 1; min-width: 0; padding: 1.5rem 2.5rem 4rem; }
+  h2 {
+    color: var(--primary);
+    border-bottom: 2px solid var(--soft);
+    padding-bottom: .3rem;
+    margin-top: 2.8rem;
+  }
+  h3 { color: var(--primary); margin-top: 1.8rem; }
+  h4 { margin-bottom: .4rem; }
+  a { color: var(--primary); }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: .05rem .3rem;
+    font-size: .88em;
+  }
+  pre {
+    background: #241820;
+    color: #f4e3f3;
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    font-size: .85rem;
+    line-height: 1.45;
+  }
+  pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  pre .c { color: #c99bb8; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .93rem; }
+  th, td { border: 1px solid var(--border); padding: .45rem .65rem; text-align: left; vertical-align: top; }
+  th { background: var(--soft); color: var(--primary); }
+  tr:nth-child(even) td { background: #fdfafc; }
+  .callout {
+    border-left: 4px solid var(--primary);
+    background: var(--soft);
+    padding: .8rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1.2rem 0;
+  }
+  .callout.warn { border-color: var(--warn); background: #fff6e5; }
+  .callout.tip { border-color: var(--ok); background: #eef7ee; }
+  .callout strong:first-child { display: block; margin-bottom: .2rem; }
+  ol.steps { counter-reset: step; list-style: none; padding-left: 0; }
+  ol.steps > li {
+    counter-increment: step;
+    position: relative;
+    padding: .2rem 0 .8rem 2.8rem;
+  }
+  ol.steps > li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: .1rem;
+    width: 1.9rem; height: 1.9rem; border-radius: 50%;
+    background: var(--primary); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: .9rem;
+  }
+  .flow { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1rem 0; }
+  .flow span.box {
+    background: var(--soft); border: 1px solid var(--border);
+    border-radius: 6px; padding: .4rem .7rem; font-size: .88rem;
+  }
+  .flow span.arrow { color: var(--primary); font-weight: bold; }
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist li { padding-left: 1.7rem; position: relative; margin: .35rem 0; }
+  .checklist li::before {
+    content: ""; position: absolute; left: 0; top: .3rem;
+    width: 1rem; height: 1rem; border: 2px solid var(--primary); border-radius: 3px;
+  }
+  kbd {
+    font-family: inherit; font-size: .85em;
+    border: 1px solid #bbb; border-bottom-width: 2px; border-radius: 4px;
+    padding: 0 .35rem; background: #f7f7f7;
+  }
+  footer.bottom { color: var(--muted); font-size: .85rem; margin-top: 3rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+  @media (max-width: 860px) {
+    .layout { display: block; }
+    nav.toc { position: static; width: auto; max-height: none; border-right: 0; border-bottom: 1px solid var(--border); }
+    main { padding: 1rem 1.2rem 3rem; }
+  }
+  @media print {
+    nav.toc { display: none; }
+    header.top { background: none; color: var(--primary); border-bottom: 2px solid var(--primary); }
+    pre { background: #f5f5f5; color: #000; border: 1px solid #ccc; white-space: pre-wrap; }
+    h2 { page-break-after: avoid; }
+    pre, table, .callout { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Excentrico Tools Go</h1>
+  <p>User manual: publishing the films of an Excéntrico edition to the festival website</p>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#overview">What the tool does</a></li>
+    <li><a href="#setup">First-time setup</a>
+      <ol>
+        <li><a href="#requirements">Requirements</a></li>
+        <li><a href="#install">Installation</a></li>
+        <li><a href="#config">Configuration</a></li>
+        <li><a href="#check">Checking the setup</a></li>
+      </ol>
+    </li>
+    <li><a href="#new-edition">Preparing a new edition</a></li>
+    <li><a href="#data">Preparing the film data</a>
+      <ol>
+        <li><a href="#sheet">Google Sheet</a></li>
+        <li><a href="#drive">Google Drive folders</a></li>
+        <li><a href="#metadata">Caption metadata</a></li>
+      </ol>
+    </li>
+    <li><a href="#import-divi">Importing the Divi design</a>
+      <ol>
+        <li><a href="#design">Designing the page in Divi</a></li>
+        <li><a href="#export">Exporting from Divi</a></li>
+        <li><a href="#run-import">Running the import</a></li>
+        <li><a href="#report">Reading the report</a></li>
+        <li><a href="#labels">Fixing detection with xc: labels</a></li>
+      </ol>
+    </li>
+    <li><a href="#process">Processing the films</a>
+      <ol>
+        <li><a href="#dry-run">Dry run first</a></li>
+        <li><a href="#full-run">Processing an edition</a></li>
+        <li><a href="#single">Reprocessing one film</a></li>
+        <li><a href="#interactive">Interactive mode</a></li>
+      </ol>
+    </li>
+    <li><a href="#after">After a run: review in WordPress</a></li>
+    <li><a href="#output">Output files and logs</a></li>
+    <li><a href="#reference">Command reference</a></li>
+    <li><a href="#troubleshooting">Troubleshooting</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ================================================================== -->
+<h2 id="overview">1. What the tool does</h2>
+
+<p>
+  Excentrico Tools Go is a command-line program that takes the films of one
+  festival edition from the festival Google Sheet and publishes each one as a
+  film page on the festival's WordPress (Divi) site.
+</p>
+
+<div class="flow" aria-label="Processing flow">
+  <span class="box">Google Sheet row</span><span class="arrow">&rarr;</span>
+  <span class="box">Drive images downloaded</span><span class="arrow">&rarr;</span>
+  <span class="box">Web copies resized</span><span class="arrow">&rarr;</span>
+  <span class="box">Uploaded to WordPress</span><span class="arrow">&rarr;</span>
+  <span class="box">Draft post created or updated</span><span class="arrow">&rarr;</span>
+  <span class="box">Divi page file generated</span><span class="arrow">&rarr;</span>
+  <span class="box">You import it in Divi</span>
+</div>
+
+<p>For every film of the selected edition, the tool:</p>
+<ol>
+  <li>downloads the images from the film's Google Drive folder;</li>
+  <li>makes an optimised <code>*_web.jpg</code> copy of each image;</li>
+  <li>uploads the copies to the WordPress media library, reusing anything already uploaded;</li>
+  <li>creates the film's <em>project</em> post as a <strong>draft</strong>, or updates it if an earlier run created it, with its categories and featured image;</li>
+  <li>builds the Divi page from the film data and the edition's design and saves it as a Divi import file, <code>films/&lt;title&gt;/divi_template.json</code>;</li>
+  <li>writes the film caption to <code>films/&lt;title&gt;/metadata.json</code>.</li>
+</ol>
+<p>
+  The post is created with its title, categories and featured image, but
+  <strong>without the page content</strong>. You load the page into each
+  post in the Divi Visual Builder (see <a href="#after">section 7</a>).
+</p>
+
+<div class="callout tip">
+  <strong>Safe to run again</strong>
+  Progress is saved in a database. If you run the tool a second time, files
+  already downloaded or uploaded are skipped and existing posts are updated
+  instead of duplicated. You can rerun it after fixing data in the sheet.
+</div>
+
+<!-- ================================================================== -->
+<h2 id="setup">2. First-time setup</h2>
+
+<h3 id="requirements">2.1 Requirements</h3>
+<table>
+  <tr><th>What</th><th>Why</th></tr>
+  <tr><td>Google Cloud <strong>service account</strong> key file (<code>credentials.json</code>), with the Google Sheets API and Google Drive API enabled</td><td>Reads the festival sheet and the film Drive folders. The sheet and the folders must be <strong>shared with the service account's e-mail address</strong>.</td></tr>
+  <tr><td>A WordPress user with an <a href="https://wordpress.org/documentation/article/application-passwords/">application password</a></td><td>Uploads images and creates the film posts.</td></tr>
+  <tr><td>A <strong>Turso</strong> database URL and auth token</td><td>Remembers what has already been processed.</td></tr>
+  <tr><td>Go 1.25 or later (only to build from source)</td><td>Not needed if you use a release download.</td></tr>
+</table>
+
+<h3 id="install">2.2 Installation</h3>
+<p>
+  <strong>Recommended:</strong> download the archive for your system (Linux,
+  macOS or Windows) from the project's GitHub releases page and extract it.
+  It contains the program, <code>configuration.json.example</code>, the
+  <code>templates/</code> and <code>metadata/</code> folders and the README.
+</p>
+<p><strong>From source:</strong></p>
+<pre><code>git clone https://github.com/aleksandr-btncrt/excentrico-tools-go.git
+cd excentrico-tools-go
+go build -o excentrico-tools-go .
+./excentrico-tools-go -version</code></pre>
+
+<div class="callout">
+  <strong>Always run the tool from its own folder</strong>
+  It looks for <code>configuration.json</code>, the credentials file,
+  <code>templates/</code> and <code>metadata/</code> in the current
+  directory. On Windows, use <code>excentrico-tools-go.exe</code> instead of
+  <code>./excentrico-tools-go</code> in all the examples.
+</div>
+
+<h3 id="config">2.3 Configuration</h3>
+<p>Create a starting configuration file:</p>
+<pre><code>./excentrico-tools-go -create-config</code></pre>
+<p>
+  Then open <code>configuration.json</code> and fill it in, using
+  <code>configuration.json.example</code> as a guide. The file contains
+  passwords and tokens, so <strong>don't share or commit it</strong>.
+</p>
+<table>
+  <tr><th>Key</th><th>Required</th><th>Meaning</th></tr>
+  <tr><td><code>google_credentials_path</code></td><td>yes</td><td>Service account key file (default <code>credentials.json</code>)</td></tr>
+  <tr><td><code>google_sheet_id</code></td><td>yes</td><td>The long ID in the festival sheet's URL, between <code>/d/</code> and <code>/edit</code></td></tr>
+  <tr><td><code>wordpress_config.base_url</code></td><td>yes</td><td>Site address, e.g. <code>https://excentricofest.com</code> (without <code>/wp-json</code>)</td></tr>
+  <tr><td><code>wordpress_config.username</code></td><td>yes</td><td>WordPress user name</td></tr>
+  <tr><td><code>wordpress_config.application_password</code></td><td>yes*</td><td>Application password of that user (preferred)</td></tr>
+  <tr><td><code>wordpress_config.password</code></td><td>yes*</td><td>Only used when there is no application password</td></tr>
+  <tr><td><code>turso_config.database_url</code></td><td>yes</td><td><code>libsql://…turso.io</code></td></tr>
+  <tr><td><code>turso_config.auth_token</code></td><td>yes</td><td>Turso auth token</td></tr>
+  <tr><td><code>image_config.max_width</code> / <code>max_height</code></td><td>no</td><td>Maximum size of the web copies (default 1920 × 1080)</td></tr>
+  <tr><td><code>image_config.quality</code></td><td>no</td><td>JPEG quality of the web copies (default 85)</td></tr>
+  <tr><td><code>sheet_tab</code></td><td>no</td><td>Sheet tab that holds the films (default <code>TODO</code>)</td></tr>
+  <tr><td><code>edition_prefix</code></td><td>no</td><td>Text before the year in the <code>EDICIÓN</code> column (default <code>Excéntrico </code>, with a trailing space)</td></tr>
+</table>
+<p>* One of the two passwords is required.</p>
+
+<h3 id="check">2.4 Checking the setup</h3>
+<p>Before the first real run, test the connections. This command writes nothing:</p>
+<pre><code>./excentrico-tools-go -check -year 2027</code></pre>
+<p>
+  It checks the WordPress login, the database connection and that the sheet's
+  header row can be read. With <code>-year</code> it also validates
+  <code>templates/&lt;year&gt;.json</code> and, if there is one, the imported
+  layout, including a test render of a page. Each line starts with
+  <code>ok</code> or <code>FAIL</code>; the program exits with an error if
+  anything failed.
+</p>
+
+<!-- ================================================================== -->
+<h2 id="new-edition">3. Preparing a new edition (yearly checklist)</h2>
+<p>Each year, before processing the films of a new edition:</p>
+<ul class="checklist">
+  <li>In WordPress, create the <strong>navigation menu</strong> and the <strong>categories</strong> for the edition (one per section, e.g. <code>competencia-nacional</code>).</li>
+  <li>In Divi, <strong>design one complete film page</strong> with the new look (see <a href="#design">5.1</a>).</li>
+  <li><strong>Export</strong> that page from Divi and <strong>import</strong> it into the tool (see <a href="#import-divi">section 5</a>). This creates <code>templates/&lt;year&gt;.json</code> and <code>templates/&lt;year&gt;.layout.json</code>.</li>
+  <li>Optionally, create <code>metadata/&lt;year&gt;.json</code> with the cities and dates for the captions (see <a href="#metadata">4.3</a>).</li>
+  <li>Check that the films' rows in the sheet have <code>EDICIÓN</code> = <code>Excéntrico &lt;year&gt;</code> and that their Drive folders are shared (see <a href="#data">section 4</a>).</li>
+  <li>Run <code>./excentrico-tools-go -check -year &lt;year&gt;</code>.</li>
+  <li>Do a <strong>dry run</strong>, then process <strong>one film</strong>, review it in WordPress, and only then process the whole edition (see <a href="#process">section 6</a>).</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="data">4. Preparing the film data</h2>
+
+<h3 id="sheet">4.1 Google Sheet</h3>
+<ul>
+  <li>The first row of the films tab holds the column titles. <strong>They must match exactly</strong>; don't rename them.</li>
+  <li>A row belongs to an edition when its <code>EDICIÓN</code> is the prefix plus the year, e.g. <code>Excéntrico 2027</code> (upper or lower case doesn't matter).</li>
+</ul>
+<table>
+  <tr><th>Column</th><th>Used for</th></tr>
+  <tr><td><code>TÍTULO ORIGINAL</code></td><td>Post title, web address, folder name. It identifies the film between runs, so <strong>avoid changing it</strong> once a film has been processed.</td></tr>
+  <tr><td><code>DIRECCIÓN</code></td><td>Director names (caption, director blocks, portrait lookup)</td></tr>
+  <tr><td><code>Multi Dir</code></td><td><code>SI</code> when <code>DIRECCIÓN</code> holds several names</td></tr>
+  <tr><td><code>SECCIÓN</code></td><td>WordPress categories, comma-separated</td></tr>
+  <tr><td><code>PAIS</code>, <code>AÑO</code>, <code>DURAC.</code></td><td>The line under the title, e.g. <code>Chile · 2024 · 18´35</code>. <code>DURAC.</code> is written <code>h:mm:ss</code> or <code>mm:ss</code>.</td></tr>
+  <tr><td><code>Sinopsis extendida (máximo 70 palabras)</code></td><td>Synopsis block</td></tr>
+  <tr><td><code>Notas de contenido / Content notes (*)</code></td><td>Content notes block. It's hidden when the cell is empty.</td></tr>
+  <tr><td>Production, script, camera, art, sound, editing, cast and other credits columns</td><td>Credits block</td></tr>
+  <tr><td><code>Bio Realizadorxs / Filmaker's Bio (…)</code></td><td>Director bio</td></tr>
+  <tr><td><code>ENLACES</code></td><td>Link to the film's Google Drive folder</td></tr>
+</table>
+<p>
+  <strong>Several directors:</strong> set <code>Multi Dir</code> to
+  <code>SI</code> and separate the names with <code>,</code>,
+  <code> y </code>, <code> &amp; </code> or <code> + </code>. Each director
+  gets their own block on the page.
+</p>
+
+<h3 id="drive">4.2 Google Drive folders</h3>
+<p>Only images in these subfolders of the film's folder are used (any depth, upper or lower case):</p>
+<table>
+  <tr><th>Folder</th><th>Purpose</th></tr>
+  <tr><td><code>Background</code></td><td>Background image of the page header</td></tr>
+  <tr><td><code>Featured Image</code></td><td>Featured image of the post</td></tr>
+  <tr><td><code>Stills</code></td><td>Gallery images</td></tr>
+  <tr><td><code>Dir</code></td><td>Director portraits. <strong>The file name should contain the director's name.</strong></td></tr>
+</table>
+<p>
+  A director who appears in several films is uploaded only once; the
+  portrait is reused.
+</p>
+
+<h3 id="metadata">4.3 Caption metadata (optional)</h3>
+<p>
+  <code>metadata/&lt;year&gt;.json</code> provides the cities and dates used
+  in each film's caption:
+</p>
+<pre><code>{ "cities": ["Valparaíso"], "dates": [["2027-01-22", "2027-01-29"]] }</code></pre>
+<p>
+  Dates must be written <code>YYYY-MM-DD</code>. The caption then reads, with
+  dates in Spanish:
+</p>
+<pre><code>SECCIÓN 2027 - Title - DIRECTOR &amp; DIRECTOR - Programación Excéntrico 2027 Valparaíso del viernes 22 de enero al viernes 29 de enero</code></pre>
+
+<!-- ================================================================== -->
+<h2 id="import-divi">5. Importing the Divi design</h2>
+<p>
+  Each edition has its own look: colours, header gradient, menu, buttons,
+  social links and footer. Instead of editing code, you
+  <strong>design one film page in Divi</strong> and import it. From then on,
+  every film page of that edition is built from your design.
+</p>
+<p>The import creates two files:</p>
+<table>
+  <tr><th>File</th><th>Contains</th></tr>
+  <tr><td><code>templates/&lt;year&gt;.json</code></td><td>The edition's values: colours, menu ID, footer module and button colours.</td></tr>
+  <tr><td><code>templates/&lt;year&gt;.layout.json</code></td><td>The complete page structure (every section, row and module), with placeholders where each film's own data goes.</td></tr>
+</table>
+<p>
+  If an edition has no <code>.layout.json</code>, the tool uses its built-in
+  page (the 2026 design) with the colours from <code>&lt;year&gt;.json</code>.
+</p>
+
+<h3 id="design">5.1 Designing the page in Divi</h3>
+<p>Build (or update) one real film page with the new design. It must have these four sections, in this order:</p>
+<ol>
+  <li><strong>Header:</strong> a full-width section with a <em>Fullwidth Header</em> module (film title, the country · year · duration line, background image).</li>
+  <li><strong>Menu:</strong> a full-width section with a <em>Fullwidth Menu</em> module.</li>
+  <li><strong>Content:</strong> text modules for the credits (headed <em>FICHA</em>), the synopsis (headed <em>SINOPSIS</em>) and the content notes (starting with <em>NdC</em>); one director row (an image next to a text module with the name and bio); and a gallery.</li>
+  <li><strong>Footer:</strong> the footer section (Divi Library global module, social links, search), with the <em>convocatoria</em> button.</li>
+</ol>
+<div class="callout">
+  <strong>Design with one director</strong>
+  Put only one director row on the page. The tool repeats it automatically
+  for films with several directors, and removes the content notes block for
+  films without notes.
+</div>
+<p>
+  Anything else you add, such as extra buttons, social networks, gradients or
+  spacing, is kept exactly as you designed it on every film page.
+</p>
+
+<h3 id="export">5.2 Exporting from Divi</h3>
+<ol class="steps">
+  <li>Open the finished film page in the <strong>Divi Visual Builder</strong>.</li>
+  <li>Open the page settings and click the <strong>Portability</strong> icon (the two arrows).</li>
+  <li>Choose <strong>Export</strong>, give it a name and download the <code>.json</code> file.</li>
+  <li>Save the file in the tool's folder, e.g. <code>template 2027.json</code>.</li>
+</ol>
+<div class="callout warn">
+  <strong>Only page exports work</strong>
+  Theme Builder exports are not supported. The export contains the real
+  film's texts and images: keep it out of the repository (files named
+  <code>template *.json</code> in the root folder are already ignored by
+  git), and delete it once the import is done.
+</div>
+
+<h3 id="run-import">5.3 Running the import</h3>
+<p>The import works offline and doesn't need <code>configuration.json</code>.</p>
+<ol class="steps">
+  <li>
+    <strong>Preview.</strong> This prints the detection report and writes nothing:
+<pre><code>./excentrico-tools-go -menu import-divi -divi-film "template 2027.json" -year 2027 -dry-run</code></pre>
+  </li>
+  <li><strong>Read the report</strong> carefully (see <a href="#report">5.4</a>).</li>
+  <li>
+    <strong>Write the files:</strong>
+<pre><code>./excentrico-tools-go -menu import-divi -divi-film "template 2027.json" -year 2027</code></pre>
+    Existing files are never replaced unless you add <code>-force</code>:
+<pre><code>./excentrico-tools-go -menu import-divi -divi-film "template 2027.json" -year 2027 -force</code></pre>
+  </li>
+  <li>
+    <strong>Validate:</strong>
+<pre><code>./excentrico-tools-go -check -year 2027</code></pre>
+  </li>
+</ol>
+<table>
+  <tr><th>Option</th><th>When to use it</th></tr>
+  <tr><td><code>-dry-run</code></td><td>Show the report without writing anything.</td></tr>
+  <tr><td><code>-force</code></td><td>Replace existing <code>templates/&lt;year&gt;.json</code> and <code>.layout.json</code>, e.g. after changing the design.</td></tr>
+  <tr><td><code>-divi-entry &lt;id&gt;</code></td><td>The export holds several pages: pick one by its page ID.</td></tr>
+  <tr><td><code>-allow-partial</code></td><td>Write the files even though required parts were not detected. Use only if you know what's missing.</td></tr>
+</table>
+<p>
+  You can also run <code>./excentrico-tools-go</code> without options and
+  choose <strong>3) Import a Divi template</strong>; it then asks for the
+  export file and the year.
+</p>
+
+<h3 id="report">5.4 Reading the report</h3>
+<p>The report has four parts. Here is a shortened example:</p>
+<pre><code>Divi import report (page 1000)
+Detection: one sample page, so film data is found by pattern rules and xc: labels only. Review every line.
+
+Sections:
+  role     header      [pattern]  @ section[0]
+  role     menu        [pattern]  @ section[1]
+  role     contenido   [pattern]  @ section[2]
+  role     footer      [pattern]  @ section[3]
+
+Film data (slots):
+  slot     title             [pattern]  @ section[0] header &gt; et_pb_fullwidth_header title  sample="Película de Ejemplo"
+  slot     credits           [pattern]  @ section[2] contenido &gt; et_pb_text credits  sample="GUION Y DIRECCIÓN : …"
+  slot     synopsis          [pattern]  @ section[2] contenido &gt; et_pb_text synopsis  sample="Sinopsis de ejemplo: …"
+  when     content_notes     [pattern]  @ section[2] contenido &gt; et_pb_text content_notes
+  repeat   directors         [pattern]  @ section[2] contenido &gt; et_pb_row[1] director
+  slot     gallery_ids       [pattern]  @ section[2] contenido &gt; et_pb_gallery gallery_ids  sample="1003,1004,1005"
+  slot     button_text       [pattern]  @ section[3] footer &gt; et_pb_button button_text  sample="convocatoria 2027"
+  …
+
+Template values (refs to templates/&lt;year&gt;.json):
+  ref      menu.menu_id                 [pattern]  @ section[1] menu &gt; et_pb_fullwidth_menu  sample="185"
+  ref      footer.button.button_bg_color [pattern] @ section[3] footer &gt; et_pb_button  sample="#69203B"
+  …
+
+Notes:
+  … image alt "…" is replaced by the director name
+  [et_pb_fullwidth_menu] menu_id=185 (overridden by -menu-slug)
+  [et_pb_button] button_url links to WordPress post 16080 ("¿NOS AYUDAS A SOSTENER EXCÉNTRICO?")
+
+Dry run: would write templates/2027.json (1330 bytes) and templates/2027.layout.json (44227 bytes)</code></pre>
+
+<table>
+  <tr><th>Part</th><th>What to check</th></tr>
+  <tr><td><strong>Sections</strong></td><td>All four roles (header, menu, contenido, footer) are found, each in the right section.</td></tr>
+  <tr><td><strong>Film data (slots)</strong></td><td>
+    Each piece of film data points to the right module: <code>title</code>, <code>subhead</code>,
+    <code>background_image</code>, <code>credits</code>, <code>synopsis</code>, <code>content_notes</code>,
+    <code>director.name</code> / <code>director.image_url</code> / <code>director.bio</code>,
+    <code>gallery_ids</code>, <code>button_text</code>. The <code>sample</code> value is what the exported page had there.
+    <code>repeat directors</code> marks the director row that is repeated, and <code>when content_notes</code> the block that is removed when a film has no notes.
+  </td></tr>
+  <tr><td><strong>Template values</strong></td><td>The colours and settings stored in <code>templates/&lt;year&gt;.json</code>, with the value read from your design. Check that the colours are the ones you chose.</td></tr>
+  <tr><td><strong>Notes</strong></td><td>Information to be aware of: for example, which WordPress posts the buttons link to, and that the menu ID is replaced when you choose a menu with <code>-menu-slug</code>.</td></tr>
+</table>
+<p>
+  <code>[pattern]</code> means the part was recognised automatically;
+  <code>[label]</code> means it was recognised from an <code>xc:</code> label you set.
+  If something required is missing, the report lists it and the import stops
+  without writing files.
+</p>
+
+<h3 id="labels">5.5 Fixing detection with <code>xc:</code> labels</h3>
+<p>
+  If the report misses something, or picks the wrong module, tell the tool
+  explicitly: in Divi, open the module's (or section's) settings, go to
+  <em>Admin Label</em>, enter one of the labels below, then export and import
+  again.
+</p>
+<table>
+  <tr><th>Admin label</th><th>Marks</th></tr>
+  <tr><td><code>xc:header</code></td><td>The header section</td></tr>
+  <tr><td><code>xc:menu</code></td><td>The menu section</td></tr>
+  <tr><td><code>xc:contenido</code></td><td>The content section</td></tr>
+  <tr><td><code>xc:footer</code></td><td>The footer section</td></tr>
+  <tr><td><code>xc:credits</code></td><td>The credits text module</td></tr>
+  <tr><td><code>xc:synopsis</code></td><td>The synopsis text module</td></tr>
+  <tr><td><code>xc:content_notes</code></td><td>The content notes text module</td></tr>
+  <tr><td><code>xc:director</code></td><td>The director row (repeated per director)</td></tr>
+  <tr><td><code>xc:gallery</code></td><td>The gallery module</td></tr>
+  <tr><td><code>xc:button</code></td><td>The <em>convocatoria</em> button</td></tr>
+  <tr><td><code>xc:static</code></td><td>Keep this element exactly as designed; never fill it with film data</td></tr>
+</table>
+
+<!-- ================================================================== -->
+<h2 id="process">6. Processing the films</h2>
+
+<h3 id="dry-run">6.1 Dry run first</h3>
+<p>See which films would be processed, without downloading, uploading or writing anything:</p>
+<pre><code>./excentrico-tools-go -non-interactive -year 2027 -dry-run</code></pre>
+<p>If no films are listed, compare the sheet's <code>EDICIÓN</code> values with <code>Excéntrico 2027</code>. A dry run still reads the sheet, so it needs <code>configuration.json</code>.</p>
+
+<h3 id="full-run">6.2 Processing an edition</h3>
+<p>Try one film first (see <a href="#single">6.3</a>) and review it. Then process the whole edition:</p>
+<pre><code>./excentrico-tools-go -non-interactive -year 2027 -menu-slug menu-2027</code></pre>
+<ul>
+  <li><code>-year 2027</code> selects <code>templates/2027.json</code>, <code>templates/2027.layout.json</code> (if present) and <code>metadata/2027.json</code>.</li>
+  <li><code>-menu-slug</code> chooses the WordPress navigation menu shown on the pages. Without it, the menu ID from the template is used.</li>
+</ul>
+<p>The terminal shows one line per film, then a summary:</p>
+<pre><code>[3/12] "Film title" → post #1234, 18 images</code></pre>
+<p>
+  If a film fails, the error is shown and the run continues with the next
+  film. Fix the problem and run again: the films that already worked are
+  only updated. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop; the tool stops
+  before the next film.
+</p>
+<p>
+  <strong>Large files:</strong> by default the images are embedded in
+  <code>divi_template.json</code>. Add <code>-embed-images=false</code> for
+  much smaller files that only reference the images by URL.
+</p>
+
+<h3 id="single">6.3 Reprocessing one film</h3>
+<p>Use the exact <code>TÍTULO ORIGINAL</code> (upper or lower case doesn't matter):</p>
+<pre><code>./excentrico-tools-go -non-interactive -year 2027 -film "Título de la película"</code></pre>
+
+<h3 id="interactive">6.4 Interactive mode</h3>
+<p>Run the tool without options and answer the questions:</p>
+<pre><code>./excentrico-tools-go
+Select a menu:
+  1) Configuration
+  2) Process movies
+  3) Import a Divi template
+Enter choice [1-3] or name: 2
+Year filter (enter to skip): 2027
+Available WordPress menus matching year '2027':
+  1) Menu 2027 (menu-2027) [id 185]
+Enter choice number or slug (enter to keep the template's menu_id): 1</code></pre>
+<p>
+  With <code>-non-interactive</code> the tool never asks: the action is
+  <em>process</em>, and the template's menu ID is used unless you pass
+  <code>-menu-slug</code>.
+</p>
+
+<!-- ================================================================== -->
+<h2 id="after">7. After a run: load the pages in WordPress</h2>
+<p>
+  Each film's post exists as a <strong>draft</strong> with its title,
+  categories and featured image. Its page content is in
+  <code>films/&lt;title&gt;/divi_template.json</code>, which you import with
+  Divi. The file contains the page, its images and, when a layout was
+  imported, the edition's Divi presets and global colours.
+</p>
+<ol class="steps">
+  <li>In WordPress, open <strong>Projects</strong> and edit the film's draft post. The terminal line <code>→ post #1234</code> gives its ID.</li>
+  <li>Open it in the <strong>Divi Visual Builder</strong>, click the <strong>Portability</strong> icon and choose <strong>Import</strong>.</li>
+  <li>Select <code>films/&lt;title&gt;/divi_template.json</code> and import it, replacing the existing content. If the file is too large to upload, process the film again with <code>-embed-images=false</code>.</li>
+  <li>Save, then preview the page: title, the country · year · duration line, credits, synopsis, content notes, directors, gallery, menu and footer.</li>
+  <li>Check the categories and the featured image.</li>
+  <li>Publish the post when it's ready.</li>
+</ol>
+<p>
+  If something is wrong in the data, fix it in the sheet or Drive folder,
+  reprocess that film with <code>-film</code> and import the new
+  <code>divi_template.json</code>. If the design is wrong, fix it in Divi,
+  export again, re-import the design with <code>-force</code> and regenerate
+  the films.
+</p>
+<div class="callout warn">
+  <strong>Reprocessing sets the post back to draft</strong>
+  Every run saves the film's post with status <em>draft</em>, and also
+  updates its title, web address, categories and featured image. After
+  reprocessing an already published film, publish it again. The page content
+  you imported is not changed by the tool.
+</div>
+
+<!-- ================================================================== -->
+<h2 id="output">8. Output files and logs</h2>
+<pre><code>films/&lt;title&gt;/
+  Background/ Featured Image/ Stills/ Dir/   downloaded originals + *_web.jpg copies
+  divi_template.json                          Divi Portability import of the page
+  metadata.json                               {"caption": "…"}
+logs/run-&lt;date-time&gt;.log                     detailed log of each run</code></pre>
+<ul>
+  <li>The log file path is printed at the start of every run (<code>Logging to: …</code>). Send it along when reporting a problem.</li>
+  <li>Passwords and tokens are never written to the log. Add <code>-debug</code> for more detail.</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="reference">9. Command reference</h2>
+<table>
+  <tr><th>Option</th><th>Meaning</th></tr>
+  <tr><td><code>-menu &lt;action&gt;</code></td><td>Action to run: <code>configuration</code> (1), <code>process</code> (2) or <code>import-divi</code> (3)</td></tr>
+  <tr><td><code>-year &lt;year&gt;</code></td><td>Edition year; selects <code>templates/&lt;year&gt;.json</code>, its layout and <code>metadata/&lt;year&gt;.json</code></td></tr>
+  <tr><td><code>-template &lt;path&gt;</code></td><td>Use a specific template file (required when <code>-year</code> is not given)</td></tr>
+  <tr><td><code>-layout &lt;path&gt;</code></td><td>Use a specific layout file (default: <code>templates/&lt;year&gt;.layout.json</code> when it exists)</td></tr>
+  <tr><td><code>-film &lt;title&gt;</code></td><td>Process only this film (<code>TÍTULO ORIGINAL</code>)</td></tr>
+  <tr><td><code>-menu-slug &lt;slug&gt;</code></td><td>WordPress navigation menu to show on the pages</td></tr>
+  <tr><td><code>-dry-run</code></td><td>Report what would happen; download, upload and write nothing</td></tr>
+  <tr><td><code>-non-interactive</code></td><td>Never ask questions; use options and defaults</td></tr>
+  <tr><td><code>-embed-images</code></td><td>Embed images in <code>divi_template.json</code> (default on; <code>-embed-images=false</code> for small files)</td></tr>
+  <tr><td><code>-check</code></td><td>Test WordPress, the database and the sheet (and, with <code>-year</code>, the template and layout), then exit</td></tr>
+  <tr><td><code>-create-config</code></td><td>Create a starting <code>configuration.json</code></td></tr>
+  <tr><td><code>-divi-film &lt;path&gt;</code></td><td>import-divi: the Divi export of one film page</td></tr>
+  <tr><td><code>-divi-entry &lt;id&gt;</code></td><td>import-divi: page to import when the export holds several</td></tr>
+  <tr><td><code>-allow-partial</code></td><td>import-divi: write the files even when required parts were not detected</td></tr>
+  <tr><td><code>-force</code></td><td>import-divi: overwrite existing template and layout files</td></tr>
+  <tr><td><code>-debug</code></td><td>Write extra detail to the log file</td></tr>
+  <tr><td><code>-version</code></td><td>Print the version and exit</td></tr>
+</table>
+
+<h3>Common commands</h3>
+<pre><code><span class="c"># Check the setup and the 2027 design files</span>
+./excentrico-tools-go -check -year 2027
+
+<span class="c"># Import a new Divi design (preview, then write)</span>
+./excentrico-tools-go -menu import-divi -divi-film "template 2027.json" -year 2027 -dry-run
+./excentrico-tools-go -menu import-divi -divi-film "template 2027.json" -year 2027
+
+<span class="c"># See which films would be processed</span>
+./excentrico-tools-go -non-interactive -year 2027 -dry-run
+
+<span class="c"># Process one film, then the whole edition</span>
+./excentrico-tools-go -non-interactive -year 2027 -film "Título de la película"
+./excentrico-tools-go -non-interactive -year 2027 -menu-slug menu-2027</code></pre>
+
+<!-- ================================================================== -->
+<h2 id="troubleshooting">10. Troubleshooting</h2>
+<table>
+  <tr><th>Message or symptom</th><th>What to do</th></tr>
+  <tr><td><code>template file not found</code></td><td>Create <code>templates/&lt;year&gt;.json</code>, usually by importing the Divi design (<a href="#import-divi">section 5</a>).</td></tr>
+  <tr><td><code>invalid template JSON: unknown field</code></td><td>The template has a wrong or misspelled key. Re-import the design, or compare with <code>templates/2026.json</code>.</td></tr>
+  <tr><td><code>… already exist(s); pass -force to overwrite</code></td><td>The import found existing files. Add <code>-force</code> if you really want to replace them.</td></tr>
+  <tr><td>The import report lists missing parts</td><td>Check the page has all four sections (<a href="#design">5.1</a>), or add <code>xc:</code> admin labels (<a href="#labels">5.5</a>) and export again.</td></tr>
+  <tr><td><code>google_sheet_id is not configured</code></td><td>Fill in <code>google_sheet_id</code> in <code>configuration.json</code>.</td></tr>
+  <tr><td>Sheet <code>403</code> / access denied</td><td>Share the sheet and the Drive folders with the service account e-mail from <code>credentials.json</code>, and check the sheet still exists.</td></tr>
+  <tr><td>WordPress <code>401</code></td><td>Check <code>username</code>, <code>application_password</code> and <code>base_url</code> (no <code>/wp-json</code> at the end).</td></tr>
+  <tr><td>No films matched</td><td>Compare the sheet's <code>EDICIÓN</code> with <code>Excéntrico &lt;year&gt;</code>, and <code>-film</code> with <code>TÍTULO ORIGINAL</code>.</td></tr>
+  <tr><td>Director image missing</td><td>Put the portrait in the film's <code>Dir</code> folder with the director's name in the file name.</td></tr>
+  <tr><td>Wrong menu on the pages</td><td>Pass <code>-menu-slug</code>, or choose the menu when asked.</td></tr>
+  <tr><td>Category not assigned</td><td>Create the category in WordPress; <code>Competencia Nacional</code> matches <code>competencia-nacional</code>.</td></tr>
+  <tr><td><code>divi_template.json</code> too large to import</td><td>Process the film again with <code>-embed-images=false</code>.</td></tr>
+  <tr><td>A published film is a draft again</td><td>Expected after reprocessing it; publish it again (<a href="#after">section 7</a>).</td></tr>
+</table>
+
+<footer class="bottom">
+  Excentrico Tools Go user manual. For technical details (layout schema,
+  development, release), see <code>README.md</code> in the project folder.
+</footer>
+
+</main>
+</div>
+</body>
+</html>
