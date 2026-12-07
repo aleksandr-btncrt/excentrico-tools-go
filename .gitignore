@@ -51,3 +51,7 @@ temp/
 films/
 # goreleaser output
 dist/
+
+# Raw Divi exports (contain real film data; commit only anonymized
+# fixtures under internal/divi/testdata/samples/)
+/template *.json
