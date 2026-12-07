@@ -14,16 +14,19 @@ tool:
 3. uploads the copies to the WordPress media library, reusing media that was
    already uploaded (and director portraits shared between films);
 4. creates the film's Divi `project` post as a **draft**, or updates it if it
-   was created by an earlier run, with categories from `SECCIÓN` and a
-   featured image;
+   was created by an earlier run, with the title, slug, categories from
+   `SECCIÓN` and a featured image. The post is saved **without page
+   content**;
 5. renders the Divi page (shortcodes) from the film data and the edition's
-   year template, stores it in the post and writes
-   `films/<title>/divi_template.json` for Divi Portability imports;
+   year template and writes it to `films/<title>/divi_template.json`. Load
+   it into the post in the Visual Builder with *Portability → Import*;
 6. writes the film caption to `films/<title>/metadata.json`.
 
 Progress is stored in a Turso database, so the tool can be rerun safely: files
 that were already downloaded or uploaded are skipped, and existing posts are
-updated instead of duplicated.
+updated instead of duplicated. An update sets the post's status back to
+**draft**, so publish it again after reprocessing a published film. Page
+content imported in Divi is not touched.
 
 ## 2. Requirements
 
@@ -323,6 +326,9 @@ films/<title>/
 logs/run-<timestamp>-<nanos>.log              one JSON event per line, per run
 ```
 
+- `divi_template.json` is the only place the generated page is written; the
+  tool does not store it in the post. Import it into the film's post with
+  Divi's *Portability → Import*.
 - `divi_template.json` holds the page shortcodes and an `images` map. With
   `-embed-images` (the default) each image is embedded as base64. With
   `-embed-images=false` only URLs and IDs are written, which gives a much
