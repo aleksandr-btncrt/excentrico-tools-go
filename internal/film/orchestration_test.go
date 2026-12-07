@@ -185,6 +185,54 @@ func TestProcessSingleFilm_EmbedImages(t *testing.T) {
 	}
 }
 
+// With an imported layout (templates/2027.layout.json) the page is rendered
+// from it, and divi_template.json carries the layout's global colours.
+func TestProcessSingleFilm_WithLayout(t *testing.T) {
+	p := newPipeline(t)
+	layout, err := services.LoadLayout(filepath.Join("..", "..", "templates", "2027.layout.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := services.LoadTemplateData(filepath.Join("..", "..", "templates", "2027.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	divi := services.NewDiviTemplateService()
+	divi.EmbedImages = false
+	divi.Layout = layout
+	p.proc = NewProcessor(p.drive, p.resizer, p.wp, divi, p.store)
+	newFilmFolder(p.drive, "rootA", "Maya Deren")
+
+	if _, err := p.proc.ProcessSingleFilm(context.Background(), testFilm("Film A", "Maya Deren", "rootA"), p.baseDir, "2027", "caption", cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	b, err := os.ReadFile(filepath.Join(p.baseDir, "Film A", "divi_template.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Data         map[string]string `json:"data"`
+		GlobalColors json.RawMessage   `json:"global_colors"`
+	}
+	if err := json.Unmarshal(b, &file); err != nil {
+		t.Fatal(err)
+	}
+	if len(file.Data) != 1 {
+		t.Fatalf("data has %d pages, want 1", len(file.Data))
+	}
+	for _, page := range file.Data {
+		for _, want := range []string{`title="Film A"`, "Maya Deren", "convocatoria 2027", `menu_id="185"`, "t.me/muestraexcentrico"} {
+			if !bytes.Contains([]byte(page), []byte(want)) {
+				t.Errorf("page lacks %q", want)
+			}
+		}
+	}
+	if !bytes.Contains(file.GlobalColors, []byte("#69203b")) {
+		t.Errorf("global_colors = %s, want the layout's colours", file.GlobalColors)
+	}
+}
+
 // Without an ENLACES URL the Drive step is skipped and nothing is uploaded.
 func TestProcessSingleFilm_NoDriveFolder(t *testing.T) {
 	p := newPipeline(t)

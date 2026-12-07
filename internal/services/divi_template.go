@@ -6,6 +6,7 @@ import (
 	"html"
 	"strings"
 
+	"excentrico-tools-go/internal/divi"
 	"excentrico-tools-go/internal/sheet"
 )
 
@@ -69,6 +70,10 @@ type DiviTemplateService struct {
 	// divi_template.json (-embed-images). When false, "encoded" is empty and
 	// Divi resolves images from their "url"/"id".
 	EmbedImages bool
+	// Layout, when set (templates/<year>.layout.json), renders the page from
+	// the imported Divi layout instead of the built-in components. Its
+	// presets and global colours also go into divi_template.json.
+	Layout *divi.Layout
 }
 
 // NewDiviTemplateService returns a service that embeds images, which is the
@@ -220,25 +225,70 @@ func (s *DiviTemplateService) GenerateDiviShortcodeTemplate(templateData *DiviFi
 	return composer.Compose()
 }
 
+// GenerateDiviShortcodes renders a film page: through s.Layout when one is
+// loaded, otherwise with the built-in components
+// (GenerateDiviShortcodeTemplate).
+func (s *DiviTemplateService) GenerateDiviShortcodes(templateData *DiviFilmTemplate, year string, templateConfig TemplateData) (string, error) {
+	if s.Layout == nil {
+		return s.GenerateDiviShortcodeTemplate(templateData, year, templateConfig), nil
+	}
+	out, err := s.Layout.Render(LayoutFilmData(templateData, year), templateConfig.Lookup)
+	if err != nil {
+		return "", fmt.Errorf("render Divi layout: %w", err)
+	}
+	return out, nil
+}
+
+// LayoutFilmData converts a film's template data to the layout renderer's
+// input. Values are raw; the renderer escapes them like the built-in
+// components do. Credits are rendered with the same CreditsComponent.
+func LayoutFilmData(t *DiviFilmTemplate, year string) divi.FilmData {
+	directors := make([]divi.Director, len(t.Directors))
+	for i, d := range t.Directors {
+		directors[i] = divi.Director{Name: d.Name, ImageURL: d.ImageURL, Bio: d.Bio}
+	}
+	return divi.FilmData{
+		Title:           t.Title,
+		Subhead:         filmSubhead(t),
+		BackgroundImage: t.BackgroundImage,
+		GalleryIDs:      t.GalleryMediaIds,
+		ButtonText:      buttonText(year),
+		CreditsHTML:     (&CreditsComponent{Directors: t.Directors, Credits: t.Credits}).Render(),
+		Synopsis:        t.Synopsis,
+		ContentNotes:    t.ContentNotes,
+		Directors:       directors,
+	}
+}
+
+// filmSubhead is the header subhead: "country · year · duration".
+func filmSubhead(t *DiviFilmTemplate) string {
+	return fmt.Sprintf("%s · %s · %s", t.Country, t.Year, t.Duration)
+}
+
+// buttonText is the footer call-for-entries button label.
+func buttonText(year string) string {
+	if year == "" {
+		return "convocatoria"
+	}
+	return fmt.Sprintf("convocatoria %s", year)
+}
+
 // GenerateCompleteTemplate builds the template data and its Divi shortcodes.
-func (s *DiviTemplateService) GenerateCompleteTemplate(filmData *sheet.Film, imageIds []int, cache *MediaCache, tursoService MetadataStore, filmID string, year string, templateConfig TemplateData) (*DiviFilmTemplate, string) {
+func (s *DiviTemplateService) GenerateCompleteTemplate(filmData *sheet.Film, imageIds []int, cache *MediaCache, tursoService MetadataStore, filmID string, year string, templateConfig TemplateData) (*DiviFilmTemplate, string, error) {
 	templateData := s.GenerateDiviTemplateData(filmData, imageIds, cache, tursoService, filmID)
 
-	shortcodes := s.GenerateDiviShortcodeTemplate(templateData, year, templateConfig)
+	shortcodes, err := s.GenerateDiviShortcodes(templateData, year, templateConfig)
+	if err != nil {
+		return nil, "", err
+	}
 
-	return templateData, shortcodes
+	return templateData, shortcodes, nil
 }
 
 // Factory function to create a standard film template with all components
 func (s *DiviTemplateService) CreateStandardFilmTemplate(templateData *DiviFilmTemplate, year string, templateConfig TemplateData) *DiviTemplateComposer {
-	// Create subhead with country, year, and duration
-	subhead := fmt.Sprintf("%s · %s · %s", templateData.Country, templateData.Year, templateData.Duration)
-
-	// Build button text
-	buttonText := "convocatoria"
-	if year != "" {
-		buttonText = fmt.Sprintf("convocatoria %s", year)
-	}
+	subhead := filmSubhead(templateData)
+	button := buttonText(year)
 
 	// Create reusable components
 	creditsComponent := &CreditsComponent{
@@ -281,7 +331,7 @@ func (s *DiviTemplateService) CreateStandardFilmTemplate(templateData *DiviFilmT
 			TextProps:             templateConfig.Texto,
 		}).
 		AddComponent(&FooterComponent{
-			ButtonText:  buttonText,
+			ButtonText:  button,
 			FooterProps: templateConfig.Footer,
 		})
 }
