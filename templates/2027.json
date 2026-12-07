@@ -1,0 +1,46 @@
+{
+  "header": {
+    "title_text_color": "#E8EAF1",
+    "subhead_text_color": "#E8EAF1",
+    "background_enable_color": "off"
+  },
+  "menu": {
+    "menu_id": "185",
+    "active_link_color": "#F3A0D6",
+    "menu_text_color": "#F4E3F3",
+    "background_color": "RGBA(255,255,255,0)",
+    "background_image": "https://excentricofest.com/wp-content/uploads/2026/07/fondo-excentrico_27limpio.jpg"
+  },
+  "contenido": {
+    "background_color": "#A05E97",
+    "background_color_gradient_stops": "#69203b 0%|#a07998 78%|#f3a0d6 100%",
+    "background_color_gradient_start": "#3333cc",
+    "background_color_gradient_end": "#6633cc"
+  },
+  "texto": {
+    "header_4_text_color": "#69203B",
+    "box_shadow_color": "#F3A0D6"
+  },
+  "ndc": {
+    "text": {
+      "disabled_on": "off|off|off",
+      "color": "#69203B",
+      "background_color": "#F3A0D6",
+      "box_shadow_color": "#F3A0D6"
+    }
+  },
+  "footer": {
+    "section": {
+      "background_image": "https://excentricofest.com/wp-content/uploads/2026/07/fondo-excentrico_27limpio.jpg",
+      "background_position": "top_center",
+      "global_module": "12678"
+    },
+    "button": {
+      "box_shadow_color": "#F3A0D6",
+      "button_icon_color": "#F3A0D6",
+      "button_border_color": "#69203B",
+      "button_text_color": "#F3A0D6",
+      "button_bg_color": "#69203B"
+    }
+  }
+}
