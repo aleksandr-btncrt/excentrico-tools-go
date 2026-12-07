@@ -27,6 +27,9 @@ func TestTemplateFiles_Validate(t *testing.T) {
 	}
 	for _, f := range files {
 		name := filepath.Base(f)
+		if strings.HasSuffix(name, ".layout.json") {
+			continue // layouts: TestLayoutFiles_LoadAndRender
+		}
 		t.Run(name, func(t *testing.T) {
 			_, err := LoadTemplateData(f)
 			if unsupportedTemplates[name] {

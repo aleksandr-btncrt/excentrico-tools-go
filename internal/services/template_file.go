@@ -25,8 +25,8 @@ type DiviImageData struct {
 type DiviTemplateFile struct {
 	Context      string                   `json:"context"`
 	Data         map[string]string        `json:"data"`
-	Presets      map[string]any           `json:"presets"`
-	GlobalColors [][]any                  `json:"global_colors"`
+	Presets      any                      `json:"presets"`
+	GlobalColors any                      `json:"global_colors"`
 	Images       map[string]DiviImageData `json:"images"`
 	Thumbnails   []any                    `json:"thumbnails"`
 }
@@ -71,6 +71,16 @@ func (s *DiviTemplateService) SaveDiviTemplateToFile(ctx context.Context, shortc
 		},
 		Images:     images,
 		Thumbnails: []any{},
+	}
+	// An imported layout carries the presets and global colours of the
+	// Divi export it came from; they replace the built-in defaults.
+	if s.Layout != nil {
+		if len(s.Layout.Presets) > 0 {
+			templateFile.Presets = s.Layout.Presets
+		}
+		if len(s.Layout.GlobalColors) > 0 {
+			templateFile.GlobalColors = s.Layout.GlobalColors
+		}
 	}
 
 	templatePath := filepath.Join(filmDir, "divi_template.json")

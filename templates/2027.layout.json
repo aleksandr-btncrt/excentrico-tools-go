@@ -1,0 +1,1623 @@
+{
+  "version": 1,
+  "source": {
+    "file": "film_sample_2027.json",
+    "context": "et_builder",
+    "entry": "1000",
+    "imported_at": "2026-12-07T19:51:49Z"
+  },
+  "presets": {
+    "et_pb_row": {
+      "presets": {
+        "_initial": {
+          "name": "Fila Preset 1",
+          "version": "4.6.1",
+          "settings": {
+            "use_custom_gutter": "off",
+            "gutter_width": "1",
+            "width": "90%",
+            "module_alignment": "center"
+          }
+        }
+      },
+      "default": "_initial"
+    }
+  },
+  "global_colors": [
+    [
+      "gcid-primary-color",
+      {
+        "color": "#69203b",
+        "active": "yes"
+      }
+    ],
+    [
+      "gcid-secondary-color",
+      {
+        "color": "#f3a0d6",
+        "active": "yes"
+      }
+    ],
+    [
+      "gcid-heading-color",
+      {
+        "color": "#f4e3f3",
+        "active": "yes"
+      }
+    ],
+    [
+      "gcid-body-color",
+      {
+        "color": "#333333",
+        "active": "yes"
+      }
+    ]
+  ],
+  "nodes": [
+    {
+      "tag": "et_pb_section",
+      "role": "header",
+      "attrs": [
+        [
+          "fb_built",
+          "1"
+        ],
+        [
+          "fullwidth",
+          "on"
+        ],
+        [
+          "_builder_version",
+          "4.27.7"
+        ],
+        [
+          "global_colors_info",
+          "{}"
+        ]
+      ],
+      "children": [
+        {
+          "tag": "et_pb_fullwidth_header",
+          "attrs": [
+            [
+              "title",
+              "{{title}}"
+            ],
+            [
+              "subhead",
+              "{{subhead}}"
+            ],
+            [
+              "_builder_version",
+              "4.27.7"
+            ],
+            [
+              "title_font",
+              "|600||on|||||"
+            ],
+            [
+              "title_text_color",
+              "#E8EAF1"
+            ],
+            [
+              "subhead_text_color",
+              "#E8EAF1"
+            ],
+            [
+              "background_enable_color",
+              "off"
+            ],
+            [
+              "use_background_color_gradient",
+              "on"
+            ],
+            [
+              "background_color_gradient_stops",
+              "#69203b 1%|#a05e97 50%|#f3a0d6 100%"
+            ],
+            [
+              "background_image",
+              "{{background_image}}"
+            ],
+            [
+              "background_position",
+              "top_center"
+            ],
+            [
+              "background_blend",
+              "multiply"
+            ],
+            [
+              "width",
+              "99.9%"
+            ],
+            [
+              "custom_padding",
+              "20%||2%||false|false"
+            ],
+            [
+              "custom_padding_tablet",
+              ""
+            ],
+            [
+              "custom_padding_phone",
+              ""
+            ],
+            [
+              "custom_padding_last_edited",
+              "on|desktop"
+            ],
+            [
+              "global_colors_info",
+              "{}"
+            ]
+          ],
+          "slots": {
+            "background_image": "background_image",
+            "subhead": "subhead",
+            "title": "title"
+          },
+          "refs": {
+            "background_enable_color": "header.background_enable_color",
+            "subhead_text_color": "header.subhead_text_color",
+            "title_text_color": "header.title_text_color"
+          }
+        }
+      ]
+    },
+    {
+      "tag": "et_pb_section",
+      "role": "menu",
+      "attrs": [
+        [
+          "fb_built",
+          "1"
+        ],
+        [
+          "fullwidth",
+          "on"
+        ],
+        [
+          "_builder_version",
+          "4.19.2"
+        ],
+        [
+          "_module_preset",
+          "default"
+        ],
+        [
+          "global_colors_info",
+          "{}"
+        ]
+      ],
+      "children": [
+        {
+          "tag": "et_pb_fullwidth_menu",
+          "attrs": [
+            [
+              "menu_id",
+              "185"
+            ],
+            [
+              "active_link_color",
+              "#F3A0D6"
+            ],
+            [
+              "dropdown_menu_text_color",
+              "#ffcccc"
+            ],
+            [
+              "mobile_menu_text_color",
+              "#ffcccc"
+            ],
+            [
+              "cart_icon_color",
+              "#ffcccc"
+            ],
+            [
+              "search_icon_color",
+              "#ffcccc"
+            ],
+            [
+              "menu_icon_color",
+              "#ffcccc"
+            ],
+            [
+              "_builder_version",
+              "4.27.7"
+            ],
+            [
+              "_module_preset",
+              "default"
+            ],
+            [
+              "menu_font",
+              "Montserrat|700||on|||||"
+            ],
+            [
+              "menu_text_color",
+              "#F4E3F3"
+            ],
+            [
+              "menu_font_size",
+              "12px"
+            ],
+            [
+              "background_color",
+              "RGBA(255,255,255,0)"
+            ],
+            [
+              "background_image",
+              "https://excentricofest.com/wp-content/uploads/2026/07/fondo-excentrico_27limpio.jpg"
+            ],
+            [
+              "background_blend",
+              "overlay"
+            ],
+            [
+              "text_orientation",
+              "right"
+            ],
+            [
+              "menu_text_color_tablet",
+              "#E6F543"
+            ],
+            [
+              "menu_text_color_phone",
+              "#E6F543"
+            ],
+            [
+              "menu_text_color_last_edited",
+              "on|desktop"
+            ],
+            [
+              "global_colors_info",
+              "{}"
+            ],
+            [
+              "menu_text_color__hover_enabled",
+              "on|desktop"
+            ],
+            [
+              "menu_text_color__hover",
+              "#91F580"
+            ]
+          ],
+          "refs": {
+            "active_link_color": "menu.active_link_color",
+            "background_color": "menu.background_color",
+            "background_image": "menu.background_image",
+            "menu_id": "menu.menu_id",
+            "menu_text_color": "menu.menu_text_color"
+          }
+        }
+      ]
+    },
+    {
+      "tag": "et_pb_section",
+      "role": "contenido",
+      "attrs": [
+        [
+          "fb_built",
+          "1"
+        ],
+        [
+          "_builder_version",
+          "4.27.7"
+        ],
+        [
+          "background_color",
+          "#A05E97"
+        ],
+        [
+          "use_background_color_gradient",
+          "on"
+        ],
+        [
+          "background_color_gradient_stops",
+          "#69203b 0%|#a07998 78%|#f3a0d6 100%"
+        ],
+        [
+          "background_color_gradient_start",
+          "#3333cc"
+        ],
+        [
+          "background_color_gradient_end",
+          "#6633cc"
+        ],
+        [
+          "global_colors_info",
+          "{}"
+        ]
+      ],
+      "refs": {
+        "background_color": "contenido.background_color",
+        "background_color_gradient_end": "contenido.background_color_gradient_end",
+        "background_color_gradient_start": "contenido.background_color_gradient_start",
+        "background_color_gradient_stops": "contenido.background_color_gradient_stops"
+      },
+      "children": [
+        {
+          "tag": "et_pb_row",
+          "attrs": [
+            [
+              "column_structure",
+              "1_2,1_2"
+            ],
+            [
+              "_builder_version",
+              "4.16"
+            ],
+            [
+              "global_colors_info",
+              "{}"
+            ]
+          ],
+          "children": [
+            {
+              "tag": "et_pb_column",
+              "attrs": [
+                [
+                  "type",
+                  "1_2"
+                ],
+                [
+                  "_builder_version",
+                  "4.16"
+                ],
+                [
+                  "global_colors_info",
+                  "{}"
+                ]
+              ],
+              "children": [
+                {
+                  "tag": "et_pb_text",
+                  "attrs": [
+                    [
+                      "_builder_version",
+                      "4.27.7"
+                    ],
+                    [
+                      "text_font_size",
+                      "15px"
+                    ],
+                    [
+                      "header_4_font",
+                      "|600||on|||||"
+                    ],
+                    [
+                      "header_4_text_color",
+                      "#69203B"
+                    ],
+                    [
+                      "header_4_font_size",
+                      "19px"
+                    ],
+                    [
+                      "background_color",
+                      "#ffffff"
+                    ],
+                    [
+                      "max_height_tablet",
+                      ""
+                    ],
+                    [
+                      "max_height_phone",
+                      ""
+                    ],
+                    [
+                      "max_height_last_edited",
+                      "on|desktop"
+                    ],
+                    [
+                      "custom_padding",
+                      "3%|3%|3.6%|3%|false|false"
+                    ],
+                    [
+                      "box_shadow_style",
+                      "preset3"
+                    ],
+                    [
+                      "box_shadow_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "global_colors_info",
+                      "{}"
+                    ]
+                  ],
+                  "refs": {
+                    "box_shadow_color": "texto.box_shadow_color",
+                    "header_4_text_color": "texto.header_4_text_color"
+                  },
+                  "children": [
+                    {
+                      "content": "<h4><strong>FICHA TÉCNICA:</strong></h4>\n{{credits}}"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "et_pb_column",
+              "attrs": [
+                [
+                  "type",
+                  "1_2"
+                ],
+                [
+                  "_builder_version",
+                  "4.16"
+                ],
+                [
+                  "global_colors_info",
+                  "{}"
+                ]
+              ],
+              "children": [
+                {
+                  "tag": "et_pb_text",
+                  "attrs": [
+                    [
+                      "_builder_version",
+                      "4.27.7"
+                    ],
+                    [
+                      "text_font_size",
+                      "15px"
+                    ],
+                    [
+                      "header_4_font",
+                      "|600||on|||||"
+                    ],
+                    [
+                      "header_4_text_color",
+                      "#69203B"
+                    ],
+                    [
+                      "header_4_font_size",
+                      "19px"
+                    ],
+                    [
+                      "background_color",
+                      "#ffffff"
+                    ],
+                    [
+                      "custom_padding",
+                      "3%|3%|3.6%|3%|false|false"
+                    ],
+                    [
+                      "box_shadow_style",
+                      "preset3"
+                    ],
+                    [
+                      "box_shadow_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "global_colors_info",
+                      "{}"
+                    ]
+                  ],
+                  "refs": {
+                    "box_shadow_color": "texto.box_shadow_color",
+                    "header_4_text_color": "texto.header_4_text_color"
+                  },
+                  "children": [
+                    {
+                      "content": "<h4><strong>SINOPSIS:</strong></h4>\n<p class=\"p1\"><span data-sheets-root=\"1\">{{synopsis}}</span></p>"
+                    }
+                  ]
+                },
+                {
+                  "tag": "et_pb_text",
+                  "attrs": [
+                    [
+                      "disabled_on",
+                      "off|off|off"
+                    ],
+                    [
+                      "_builder_version",
+                      "4.27.7"
+                    ],
+                    [
+                      "_module_preset",
+                      "default"
+                    ],
+                    [
+                      "text_font",
+                      "|600|||||||"
+                    ],
+                    [
+                      "text_text_color",
+                      "#69203B"
+                    ],
+                    [
+                      "background_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "custom_margin",
+                      "6%||||false|false"
+                    ],
+                    [
+                      "custom_padding",
+                      "1%||1%|2%|false|false"
+                    ],
+                    [
+                      "box_shadow_style",
+                      "preset3"
+                    ],
+                    [
+                      "box_shadow_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "locked",
+                      "off"
+                    ],
+                    [
+                      "global_colors_info",
+                      "{}"
+                    ]
+                  ],
+                  "refs": {
+                    "background_color": "ndc.text.background_color",
+                    "box_shadow_color": "ndc.text.box_shadow_color",
+                    "disabled_on": "ndc.text.disabled_on",
+                    "text_text_color": "ndc.text.color"
+                  },
+                  "when": "content_notes",
+                  "children": [
+                    {
+                      "content": "<p><strong>NdC: <span data-sheets-root=\"1\">{{content_notes}}</span><br /></strong></p>"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "et_pb_row",
+          "role": "director",
+          "attrs": [
+            [
+              "column_structure",
+              "1_2,1_2"
+            ],
+            [
+              "_builder_version",
+              "4.19.4"
+            ],
+            [
+              "_module_preset",
+              "default"
+            ],
+            [
+              "global_colors_info",
+              "{}"
+            ]
+          ],
+          "repeat": "directors",
+          "children": [
+            {
+              "tag": "et_pb_column",
+              "attrs": [
+                [
+                  "type",
+                  "1_2"
+                ],
+                [
+                  "_builder_version",
+                  "4.19.4"
+                ],
+                [
+                  "_module_preset",
+                  "default"
+                ],
+                [
+                  "global_colors_info",
+                  "{}"
+                ]
+              ],
+              "children": [
+                {
+                  "tag": "et_pb_image",
+                  "attrs": [
+                    [
+                      "src",
+                      "{{director.image_url}}"
+                    ],
+                    [
+                      "alt",
+                      "{{director.name}}"
+                    ],
+                    [
+                      "title_text",
+                      "{{director.name}}"
+                    ],
+                    [
+                      "_builder_version",
+                      "4.27.4"
+                    ],
+                    [
+                      "_module_preset",
+                      "default"
+                    ],
+                    [
+                      "global_colors_info",
+                      "{}"
+                    ]
+                  ],
+                  "slots": {
+                    "alt": "director.name",
+                    "src": "director.image_url",
+                    "title_text": "director.name"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "et_pb_column",
+              "attrs": [
+                [
+                  "type",
+                  "1_2"
+                ],
+                [
+                  "_builder_version",
+                  "4.19.4"
+                ],
+                [
+                  "_module_preset",
+                  "default"
+                ],
+                [
+                  "global_colors_info",
+                  "{}"
+                ]
+              ],
+              "children": [
+                {
+                  "tag": "et_pb_text",
+                  "attrs": [
+                    [
+                      "_builder_version",
+                      "4.27.7"
+                    ],
+                    [
+                      "text_font_size",
+                      "15px"
+                    ],
+                    [
+                      "header_4_font",
+                      "|600||on|||||"
+                    ],
+                    [
+                      "header_4_text_color",
+                      "#69203B"
+                    ],
+                    [
+                      "header_4_font_size",
+                      "19px"
+                    ],
+                    [
+                      "background_color",
+                      "#ffffff"
+                    ],
+                    [
+                      "custom_padding",
+                      "3%|3%|3.6%|3%|false|false"
+                    ],
+                    [
+                      "box_shadow_style",
+                      "preset3"
+                    ],
+                    [
+                      "box_shadow_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "global_colors_info",
+                      "{}"
+                    ]
+                  ],
+                  "refs": {
+                    "box_shadow_color": "texto.box_shadow_color",
+                    "header_4_text_color": "texto.header_4_text_color"
+                  },
+                  "children": [
+                    {
+                      "content": "<h4><span>{{director.name}}</span></h4>\n<p><span data-sheets-root=\"1\">{{director.bio}}</span></p>"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "et_pb_row",
+          "attrs": [
+            [
+              "_builder_version",
+              "4.16"
+            ],
+            [
+              "global_colors_info",
+              "{}"
+            ]
+          ],
+          "children": [
+            {
+              "tag": "et_pb_column",
+              "attrs": [
+                [
+                  "type",
+                  "4_4"
+                ],
+                [
+                  "_builder_version",
+                  "4.16"
+                ],
+                [
+                  "global_colors_info",
+                  "{}"
+                ]
+              ],
+              "children": [
+                {
+                  "tag": "et_pb_gallery",
+                  "attrs": [
+                    [
+                      "gallery_ids",
+                      "{{gallery_ids}}"
+                    ],
+                    [
+                      "fullwidth",
+                      "on"
+                    ],
+                    [
+                      "_builder_version",
+                      "4.27.4"
+                    ],
+                    [
+                      "_module_preset",
+                      "default"
+                    ],
+                    [
+                      "global_colors_info",
+                      "{}"
+                    ]
+                  ],
+                  "slots": {
+                    "gallery_ids": "gallery_ids"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "et_pb_section",
+      "role": "footer",
+      "attrs": [
+        [
+          "fb_built",
+          "1"
+        ],
+        [
+          "admin_label",
+          "Section"
+        ],
+        [
+          "_builder_version",
+          "4.27.6"
+        ],
+        [
+          "background_image",
+          "https://excentricofest.com/wp-content/uploads/2026/07/fondo-excentrico_27limpio.jpg"
+        ],
+        [
+          "background_position",
+          "top_center"
+        ],
+        [
+          "min_height",
+          "294.8px"
+        ],
+        [
+          "custom_margin",
+          "||||false|false"
+        ],
+        [
+          "custom_padding",
+          "||||false|false"
+        ],
+        [
+          "global_module",
+          "12678"
+        ],
+        [
+          "saved_tabs",
+          "all"
+        ],
+        [
+          "global_colors_info",
+          "{}"
+        ]
+      ],
+      "refs": {
+        "background_image": "footer.section.background_image",
+        "background_position": "footer.section.background_position",
+        "global_module": "footer.section.global_module"
+      },
+      "children": [
+        {
+          "tag": "et_pb_row",
+          "attrs": [
+            [
+              "disabled_on",
+              "on|on|on"
+            ],
+            [
+              "_builder_version",
+              "4.23.2"
+            ],
+            [
+              "_module_preset",
+              "default"
+            ],
+            [
+              "min_height",
+              "164.4px"
+            ],
+            [
+              "disabled",
+              "on"
+            ],
+            [
+              "global_colors_info",
+              "{}"
+            ]
+          ],
+          "children": [
+            {
+              "tag": "et_pb_column",
+              "attrs": [
+                [
+                  "type",
+                  "4_4"
+                ],
+                [
+                  "_builder_version",
+                  "4.17.4"
+                ],
+                [
+                  "_module_preset",
+                  "default"
+                ],
+                [
+                  "global_colors_info",
+                  "{}"
+                ]
+              ],
+              "children": [
+                {
+                  "tag": "et_pb_button",
+                  "attrs": [
+                    [
+                      "button_url",
+                      "@ET-DC@eyJkeW5hbWljIjp0cnVlLCJjb250ZW50IjoicG9zdF9saW5rX3VybF9wYWdlIiwic2V0dGluZ3MiOnsicG9zdF9pZCI6IjEyOTYzIn19@"
+                    ],
+                    [
+                      "url_new_window",
+                      "on"
+                    ],
+                    [
+                      "button_text",
+                      "{{button_text}}"
+                    ],
+                    [
+                      "button_alignment",
+                      "center"
+                    ],
+                    [
+                      "disabled_on",
+                      "off|off|off"
+                    ],
+                    [
+                      "module_class",
+                      "popmake-6500"
+                    ],
+                    [
+                      "_builder_version",
+                      "4.27.7"
+                    ],
+                    [
+                      "_dynamic_attributes",
+                      "button_url"
+                    ],
+                    [
+                      "_module_preset",
+                      "default"
+                    ],
+                    [
+                      "custom_button",
+                      "on"
+                    ],
+                    [
+                      "button_text_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "button_bg_color",
+                      "#69203B"
+                    ],
+                    [
+                      "button_border_color",
+                      "#69203B"
+                    ],
+                    [
+                      "button_font",
+                      "|600|||||||"
+                    ],
+                    [
+                      "button_icon_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "box_shadow_style",
+                      "preset3"
+                    ],
+                    [
+                      "box_shadow_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "global_colors_info",
+                      "{}"
+                    ],
+                    [
+                      "button_text_color__hover_enabled",
+                      "on|desktop"
+                    ],
+                    [
+                      "button_text_color__hover",
+                      "#FFFC4F"
+                    ],
+                    [
+                      "button_bg_color__hover_enabled",
+                      "on|hover"
+                    ],
+                    [
+                      "button_bg_color__hover",
+                      "#FF9582"
+                    ],
+                    [
+                      "button_bg_enable_color__hover",
+                      "on"
+                    ],
+                    [
+                      "button_border_color__hover_enabled",
+                      "on|hover"
+                    ],
+                    [
+                      "button_border_color__hover",
+                      "#FF9582"
+                    ]
+                  ],
+                  "slots": {
+                    "button_text": "button_text"
+                  },
+                  "refs": {
+                    "box_shadow_color": "footer.button.box_shadow_color",
+                    "button_bg_color": "footer.button.button_bg_color",
+                    "button_border_color": "footer.button.button_border_color",
+                    "button_icon_color": "footer.button.button_icon_color",
+                    "button_text_color": "footer.button.button_text_color"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "et_pb_row",
+          "attrs": [
+            [
+              "disabled_on",
+              "off|off|off"
+            ],
+            [
+              "_builder_version",
+              "4.23.2"
+            ],
+            [
+              "_module_preset",
+              "default"
+            ],
+            [
+              "min_height",
+              "164.4px"
+            ],
+            [
+              "global_colors_info",
+              "{}"
+            ]
+          ],
+          "children": [
+            {
+              "tag": "et_pb_column",
+              "attrs": [
+                [
+                  "type",
+                  "4_4"
+                ],
+                [
+                  "_builder_version",
+                  "4.17.4"
+                ],
+                [
+                  "_module_preset",
+                  "default"
+                ],
+                [
+                  "global_colors_info",
+                  "{}"
+                ]
+              ],
+              "children": [
+                {
+                  "tag": "et_pb_button",
+                  "attrs": [
+                    [
+                      "button_url",
+                      "@ET-DC@eyJkeW5hbWljIjp0cnVlLCJjb250ZW50IjoicG9zdF9saW5rX3VybF9wYWdlIiwic2V0dGluZ3MiOnsicG9zdF9pZCI6IjE2MDgwIn19@"
+                    ],
+                    [
+                      "url_new_window",
+                      "on"
+                    ],
+                    [
+                      "button_text",
+                      "¿NOS AYUDAS A SOSTENER EXCÉNTRICO?"
+                    ],
+                    [
+                      "button_alignment",
+                      "center"
+                    ],
+                    [
+                      "disabled_on",
+                      "off|off|off"
+                    ],
+                    [
+                      "_builder_version",
+                      "4.27.7"
+                    ],
+                    [
+                      "_dynamic_attributes",
+                      "button_url"
+                    ],
+                    [
+                      "_module_preset",
+                      "default"
+                    ],
+                    [
+                      "custom_button",
+                      "on"
+                    ],
+                    [
+                      "button_text_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "button_bg_color",
+                      "#69203B"
+                    ],
+                    [
+                      "button_border_color",
+                      "#69203B"
+                    ],
+                    [
+                      "button_font",
+                      "|700|||||||"
+                    ],
+                    [
+                      "button_icon_color",
+                      "#69203B"
+                    ],
+                    [
+                      "button_text_shadow_style",
+                      "preset2"
+                    ],
+                    [
+                      "button_text_shadow_color",
+                      "#A05E97"
+                    ],
+                    [
+                      "box_shadow_style",
+                      "preset3"
+                    ],
+                    [
+                      "box_shadow_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "global_colors_info",
+                      "{}"
+                    ],
+                    [
+                      "button_text_color__hover_enabled",
+                      "on|hover"
+                    ],
+                    [
+                      "button_text_color__hover",
+                      "#69203B"
+                    ],
+                    [
+                      "button_bg_color__hover_enabled",
+                      "on|hover"
+                    ],
+                    [
+                      "button_bg_color__hover",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "button_bg_enable_color__hover",
+                      "on"
+                    ],
+                    [
+                      "button_border_color__hover_enabled",
+                      "on|hover"
+                    ],
+                    [
+                      "button_border_color__hover",
+                      "#F3A0D6"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "et_pb_row",
+          "attrs": [
+            [
+              "column_structure",
+              "1_3,1_3,1_3"
+            ],
+            [
+              "_builder_version",
+              "4.16"
+            ],
+            [
+              "global_colors_info",
+              "{}"
+            ]
+          ],
+          "children": [
+            {
+              "tag": "et_pb_column",
+              "attrs": [
+                [
+                  "type",
+                  "1_3"
+                ],
+                [
+                  "_builder_version",
+                  "4.16"
+                ],
+                [
+                  "global_colors_info",
+                  "{}"
+                ]
+              ],
+              "children": [
+                {
+                  "tag": "et_pb_social_media_follow",
+                  "attrs": [
+                    [
+                      "icon_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "icon_color_tablet",
+                      "#FFDBFF"
+                    ],
+                    [
+                      "icon_color_phone",
+                      "#FFDBFF"
+                    ],
+                    [
+                      "icon_color_last_edited",
+                      "on|tablet"
+                    ],
+                    [
+                      "_builder_version",
+                      "4.27.6"
+                    ],
+                    [
+                      "background_color",
+                      "RGBA(255,255,255,0)"
+                    ],
+                    [
+                      "custom_button",
+                      "on"
+                    ],
+                    [
+                      "button_text_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "button_bg_color",
+                      "#69203B"
+                    ],
+                    [
+                      "button_border_color",
+                      "#69203B"
+                    ],
+                    [
+                      "text_orientation",
+                      "center"
+                    ],
+                    [
+                      "custom_margin",
+                      "||||false|false"
+                    ],
+                    [
+                      "global_colors_info",
+                      "{}"
+                    ]
+                  ],
+                  "children": [
+                    {
+                      "tag": "et_pb_social_media_follow_network",
+                      "attrs": [
+                        [
+                          "social_network",
+                          "facebook"
+                        ],
+                        [
+                          "url",
+                          "https://www.facebook.com/excentrico.fest/"
+                        ],
+                        [
+                          "icon_color",
+                          "#69203B"
+                        ],
+                        [
+                          "_builder_version",
+                          "4.27.6"
+                        ],
+                        [
+                          "background_color",
+                          "#F3A0D6"
+                        ],
+                        [
+                          "background_enable_color",
+                          "on"
+                        ],
+                        [
+                          "global_colors_info",
+                          "{}"
+                        ],
+                        [
+                          "follow_button",
+                          "off"
+                        ],
+                        [
+                          "url_new_window",
+                          "on"
+                        ]
+                      ],
+                      "children": [
+                        {
+                          "text": "facebook"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "et_pb_social_media_follow_network",
+                      "attrs": [
+                        [
+                          "social_network",
+                          "instagram"
+                        ],
+                        [
+                          "url",
+                          "https://www.instagram.com/excentrico.fest/?hl=es"
+                        ],
+                        [
+                          "icon_color",
+                          "#69203B"
+                        ],
+                        [
+                          "_builder_version",
+                          "4.27.6"
+                        ],
+                        [
+                          "background_color",
+                          "#F3A0D6"
+                        ],
+                        [
+                          "background_enable_color",
+                          "on"
+                        ],
+                        [
+                          "global_colors_info",
+                          "{}"
+                        ],
+                        [
+                          "follow_button",
+                          "off"
+                        ],
+                        [
+                          "url_new_window",
+                          "on"
+                        ]
+                      ],
+                      "children": [
+                        {
+                          "text": "instagram"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "et_pb_social_media_follow_network",
+                      "attrs": [
+                        [
+                          "social_network",
+                          "telegram"
+                        ],
+                        [
+                          "url",
+                          "https://t.me/muestraexcentrico"
+                        ],
+                        [
+                          "icon_color",
+                          "#69203B"
+                        ],
+                        [
+                          "_builder_version",
+                          "4.27.6"
+                        ],
+                        [
+                          "_module_preset",
+                          "default"
+                        ],
+                        [
+                          "background_color",
+                          "#F3A0D6"
+                        ],
+                        [
+                          "background_enable_color",
+                          "on"
+                        ],
+                        [
+                          "global_colors_info",
+                          "{}"
+                        ],
+                        [
+                          "follow_button",
+                          "off"
+                        ],
+                        [
+                          "url_new_window",
+                          "on"
+                        ]
+                      ],
+                      "children": [
+                        {
+                          "text": "telegram"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "et_pb_column",
+              "attrs": [
+                [
+                  "type",
+                  "1_3"
+                ],
+                [
+                  "_builder_version",
+                  "4.16"
+                ],
+                [
+                  "global_colors_info",
+                  "{}"
+                ]
+              ],
+              "children": [
+                {
+                  "tag": "et_pb_text",
+                  "attrs": [
+                    [
+                      "_builder_version",
+                      "4.27.6"
+                    ],
+                    [
+                      "text_text_color",
+                      "#FFFC4F"
+                    ],
+                    [
+                      "link_font",
+                      "|600|||||||"
+                    ],
+                    [
+                      "link_text_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "header_font",
+                      "|700||on|||||"
+                    ],
+                    [
+                      "header_text_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "text_orientation",
+                      "center"
+                    ],
+                    [
+                      "header_font_size_tablet",
+                      ""
+                    ],
+                    [
+                      "header_font_size_phone",
+                      "25px"
+                    ],
+                    [
+                      "header_font_size_last_edited",
+                      "on|phone"
+                    ],
+                    [
+                      "header_text_shadow_style",
+                      "preset3"
+                    ],
+                    [
+                      "header_text_shadow_color",
+                      "#B1A3B4"
+                    ],
+                    [
+                      "text_text_align",
+                      "center"
+                    ],
+                    [
+                      "global_colors_info",
+                      "{}"
+                    ],
+                    [
+                      "link_text_color__hover_enabled",
+                      "on|desktop"
+                    ]
+                  ],
+                  "children": [
+                    {
+                      "text": "<p><span style=\"color: #31045c;\"><strong><a href=\"mailto:hola@excentricofest.com\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color: #31045c;\">hola@excentricofest.com</a></strong></span></p>"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "et_pb_column",
+              "attrs": [
+                [
+                  "type",
+                  "1_3"
+                ],
+                [
+                  "_builder_version",
+                  "4.16"
+                ],
+                [
+                  "global_colors_info",
+                  "{}"
+                ]
+              ],
+              "children": [
+                {
+                  "tag": "et_pb_search",
+                  "attrs": [
+                    [
+                      "button_color",
+                      "#69203B"
+                    ],
+                    [
+                      "placeholder_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "_builder_version",
+                      "4.27.6"
+                    ],
+                    [
+                      "form_field_background_color",
+                      "RGBA(255,255,255,0)"
+                    ],
+                    [
+                      "form_field_text_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "form_field_focus_background_color",
+                      "RGBA(255,255,255,0)"
+                    ],
+                    [
+                      "form_field_focus_text_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "button_font",
+                      "|800|||||||"
+                    ],
+                    [
+                      "button_text_color",
+                      "#F3A0D6"
+                    ],
+                    [
+                      "button_font_size",
+                      "12px"
+                    ],
+                    [
+                      "form_field_font_size",
+                      "12px"
+                    ],
+                    [
+                      "background_color",
+                      "rgba(0,0,0,0)"
+                    ],
+                    [
+                      "background_last_edited",
+                      "on|phone"
+                    ],
+                    [
+                      "border_width_all",
+                      "3px"
+                    ],
+                    [
+                      "border_color_all",
+                      "#69203B"
+                    ],
+                    [
+                      "global_colors_info",
+                      "{}"
+                    ],
+                    [
+                      "background__hover_enabled",
+                      "on|desktop"
+                    ],
+                    [
+                      "header_font_size_tablet",
+                      ""
+                    ],
+                    [
+                      "header_font_size_phone",
+                      "25px"
+                    ],
+                    [
+                      "header_font_size_last_edited",
+                      "on|phone"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

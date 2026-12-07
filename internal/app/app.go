@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"excentrico-tools-go/internal/config"
+	"excentrico-tools-go/internal/divi"
 	"excentrico-tools-go/internal/film"
 	"excentrico-tools-go/internal/logger"
 	"excentrico-tools-go/internal/models"
@@ -94,6 +95,12 @@ func New(cfg *config.Config) (*App, error) {
 // base64 (-embed-images).
 func (a *App) SetEmbedImages(embed bool) {
 	a.diviTemplateService.EmbedImages = embed
+}
+
+// SetLayout renders film pages from an imported Divi layout
+// (templates/<year>.layout.json); nil keeps the built-in components.
+func (a *App) SetLayout(layout *divi.Layout) {
+	a.diviTemplateService.Layout = layout
 }
 
 // Close cleans up resources

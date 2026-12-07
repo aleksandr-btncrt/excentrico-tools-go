@@ -464,7 +464,11 @@ func CreateOrUpdateWordPressProject(ctx context.Context, wordpressService Client
 	}
 
 	// The template is generated once, only for divi_template.json.
-	_, shortcodes := diviTemplateService.GenerateCompleteTemplate(film, imageIds, mediaCache, tursoService, filmID, year, templateConfig)
+	_, shortcodes, err := diviTemplateService.GenerateCompleteTemplate(film, imageIds, mediaCache, tursoService, filmID, year, templateConfig)
+	if err != nil {
+		op.Fail("Failed to generate Divi template", err)
+		return 0, fmt.Errorf("failed to generate Divi template: %w", err)
+	}
 	if err := diviTemplateService.SaveDiviTemplateToFile(ctx, shortcodes, mediaCache, wordpressService, filmDir, metadata.PostID); err != nil {
 		op.Fail("Failed to save Divi template to file", err)
 		return 0, fmt.Errorf("failed to save Divi template to file: %v", err)

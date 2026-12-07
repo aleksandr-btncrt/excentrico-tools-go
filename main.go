@@ -8,6 +8,7 @@ import (
 	"excentrico-tools-go/internal/app"
 	"excentrico-tools-go/internal/config"
 	"excentrico-tools-go/internal/debug"
+	"excentrico-tools-go/internal/divi"
 	"excentrico-tools-go/internal/logger"
 	"excentrico-tools-go/internal/models"
 	"excentrico-tools-go/internal/services"
@@ -42,6 +43,30 @@ type RuntimeOptions struct {
 	DryRun         bool
 	Check          bool
 	EmbedImages    bool
+	// LayoutPath is an explicit -layout file; empty auto-discovers
+	// templates/<year>.layout.json next to the template file.
+	LayoutPath string
+	Import     DiviImportOptions
+}
+
+// Menu actions.
+const (
+	actionConfiguration = "configuration"
+	actionProcess       = "process"
+	actionImportDivi    = "import-divi"
+)
+
+// resolveAction maps a -menu value or menu answer to an action.
+func resolveAction(menu string) (string, error) {
+	switch strings.ToLower(strings.TrimSpace(menu)) {
+	case "configuration", "config", "1":
+		return actionConfiguration, nil
+	case "process", "process-movies", "2":
+		return actionProcess, nil
+	case "import-divi", "import", "3":
+		return actionImportDivi, nil
+	}
+	return "", fmt.Errorf("unknown -menu %q (valid: configuration, process, import-divi)", menu)
 }
 
 func main() {
@@ -57,7 +82,7 @@ func run() error {
 	createConfig := flag.Bool("create-config", false, "Create a default configuration file")
 	yearFlag := flag.String("year", "", "Edition year; selects templates/<year>.json and metadata/<year>.json")
 	debugFlag := flag.Bool("debug", false, "Write debug events to the log file")
-	menuFlag := flag.String("menu", "", "Action to run: configuration | process")
+	menuFlag := flag.String("menu", "", "Action to run: configuration | process | import-divi")
 	menuSlugFlag := flag.String("menu-slug", "", "WordPress navigation menu slug; its ID overrides menu.menu_id from the template")
 	flag.StringVar(menuSlugFlag, "nav-menu", "", "Deprecated alias for -menu-slug")
 	templateFlag := flag.String("template", "", "Path to a template JSON file (required when -year is not given)")
@@ -70,6 +95,11 @@ func run() error {
 	// docs/plan/03-performance.md.
 	embedImagesFlag := flag.Bool("embed-images", true, "Embed images as base64 in divi_template.json (use -embed-images=false for URL-only, much smaller files)")
 	versionFlag := flag.Bool("version", false, "Print the version and exit")
+	layoutFlag := flag.String("layout", "", "Path to a Divi layout file (default: templates/<year>.layout.json when it exists)")
+	diviFileFlag := flag.String("divi-film", "", "import-divi: Divi export (Portability JSON) of one film page")
+	diviEntryFlag := flag.String("divi-entry", "", "import-divi: page key to import when the export holds several pages")
+	allowPartialFlag := flag.Bool("allow-partial", false, "import-divi: write the files even when required parts were not detected")
+	forceFlag := flag.Bool("force", false, "import-divi: overwrite existing templates/<year>.json and .layout.json")
 	flag.Parse()
 
 	if *versionFlag {
@@ -120,26 +150,36 @@ func run() error {
 		DryRun:         *dryRunFlag,
 		Check:          *checkFlag,
 		EmbedImages:    *embedImagesFlag,
+		LayoutPath:     strings.TrimSpace(*layoutFlag),
+		Import: DiviImportOptions{
+			File:         strings.TrimSpace(*diviFileFlag),
+			Entry:        strings.TrimSpace(*diviEntryFlag),
+			AllowPartial: *allowPartialFlag,
+			Force:        *forceFlag,
+		},
 	}
 
 	if runtime.Menu == "" {
 		if runtime.NonInteractive || runtime.Check {
-			runtime.Menu = "process"
+			runtime.Menu = actionProcess
 		} else {
 			runtime.Menu = promptMenuSelection()
 		}
 	}
 
-	switch strings.ToLower(runtime.Menu) {
-	case "configuration", "config", "1":
+	action, err := resolveAction(runtime.Menu)
+	if err != nil {
+		return err
+	}
+	switch action {
+	case actionConfiguration:
 		if runtime.NonInteractive {
 			return errors.New("the configuration menu is interactive; use -create-config with -non-interactive")
 		}
 		return runConfigurationMenu()
-	case "process", "process-movies", "2":
-		// proceed to processing flow below
-	default:
-		return fmt.Errorf("unknown -menu %q (valid: configuration, process)", runtime.Menu)
+	case actionImportDivi:
+		// Works offline: no configuration or WordPress access needed.
+		return runImportDivi(runtime, l)
 	}
 
 	if cfg == nil {
@@ -152,7 +192,7 @@ func run() error {
 	defer stop()
 
 	if runtime.Check {
-		return runCheck(ctx, cfg, l)
+		return runCheck(ctx, cfg, runtime, l)
 	}
 
 	if runtime.Year == "" && !runtime.NonInteractive {
@@ -161,7 +201,7 @@ func run() error {
 
 	// A missing or invalid template is fatal before any network work:
 	// processing without one used to panic halfway through a run.
-	templateConfig, err := loadTemplateConfig(runtime.TemplatePath, runtime.Year, l)
+	templateConfig, layout, err := loadTemplate(runtime, l)
 	if err != nil {
 		return err
 	}
@@ -176,6 +216,7 @@ func run() error {
 	op.Complete("Application initialized successfully")
 	defer application.Close()
 	application.SetEmbedImages(runtime.EmbedImages)
+	application.SetLayout(layout)
 
 	// Pick the WordPress navigation menu (from -menu-slug or interactively).
 	// The chosen menu's ID overrides menu.menu_id from the template; with no
@@ -209,7 +250,9 @@ func run() error {
 }
 
 // runCheck prints one line per connectivity check and fails if any failed.
-func runCheck(ctx context.Context, cfg *config.Config, l *logger.Logger) error {
+// With -year or -template it also validates the template file and its
+// layout (when one exists).
+func runCheck(ctx context.Context, cfg *config.Config, runtime *RuntimeOptions, l *logger.Logger) error {
 	application, err := app.New(cfg)
 	if err != nil {
 		return fmt.Errorf("initialize application: %w", err)
@@ -218,7 +261,11 @@ func runCheck(ctx context.Context, cfg *config.Config, l *logger.Logger) error {
 
 	op := l.StartOperation("check").Important()
 	failed := 0
-	for _, r := range application.Check(ctx) {
+	results := application.Check(ctx)
+	if runtime.Year != "" || runtime.TemplatePath != "" {
+		results = append(results, checkTemplateFiles(runtime)...)
+	}
+	for _, r := range results {
 		if r.Err != nil {
 			failed++
 			op.WithContext(r.Name, r.Err.Error())
@@ -241,7 +288,8 @@ func promptMenuSelection() string {
 	fmt.Println("Select a menu:")
 	fmt.Println("  1) Configuration")
 	fmt.Println("  2) Process movies")
-	fmt.Print("Enter choice [1-2] or name: ")
+	fmt.Println("  3) Import a Divi template")
+	fmt.Print("Enter choice [1-3] or name: ")
 	input := strings.ToLower(readLine(stdin))
 	if input == "" {
 		return "process"
@@ -398,29 +446,82 @@ func confirmed(answer string) bool {
 	return a == "y" || a == "yes"
 }
 
-// loadTemplateConfig loads the Divi template configuration. An explicit path
-// (-template) wins; otherwise templates/<year>.json is used. The file is
-// decoded strictly and validated, and any problem is returned as an error.
-func loadTemplateConfig(explicitPath, year string, l *logger.Logger) (services.TemplateData, error) {
-	templatePath := explicitPath
-	if templatePath == "" {
-		if year == "" {
-			return services.TemplateData{}, fmt.Errorf("no template configuration: pass -year <year> (uses templates/<year>.json) or -template <path>")
+// templatePath resolves the template file: an explicit path (-template)
+// wins; otherwise templates/<year>.json.
+func templatePath(explicitPath, year string) (string, error) {
+	if explicitPath != "" {
+		return explicitPath, nil
+	}
+	if year == "" {
+		return "", fmt.Errorf("no template configuration: pass -year <year> (uses templates/<year>.json) or -template <path>")
+	}
+	return filepath.Join("templates", year+".json"), nil
+}
+
+// layoutPath resolves the layout file. An explicit -layout must exist;
+// otherwise the layout next to the template file is used when present. An
+// empty result means "no layout": pages use the built-in components.
+func layoutPath(explicitPath, templateFile string) (string, error) {
+	if explicitPath != "" {
+		return explicitPath, nil
+	}
+	p := services.LayoutPath(templateFile)
+	if _, err := os.Stat(p); err != nil {
+		if os.IsNotExist(err) {
+			return "", nil
 		}
-		templatePath = filepath.Join("templates", year+".json")
+		return "", fmt.Errorf("layout file %s: %w", p, err)
+	}
+	return p, nil
+}
+
+// loadTemplate loads the template configuration and, when there is one, the
+// Divi layout. Any problem with either file is an error.
+func loadTemplate(runtime *RuntimeOptions, l *logger.Logger) (services.TemplateData, *divi.Layout, error) {
+	templateConfig, err := loadTemplateConfig(runtime.TemplatePath, runtime.Year, l)
+	if err != nil {
+		return services.TemplateData{}, nil, err
+	}
+	templateFile, _ := templatePath(runtime.TemplatePath, runtime.Year)
+	path, err := layoutPath(runtime.LayoutPath, templateFile)
+	if err != nil {
+		return services.TemplateData{}, nil, err
+	}
+	if path == "" {
+		l.Progress("No layout file next to %s; using the built-in page layout", templateFile)
+		return templateConfig, nil, nil
+	}
+	op := l.StartOperation("load_layout")
+	op.WithContext("layout_path", path)
+	layout, err := services.LoadLayout(path)
+	if err != nil {
+		op.Fail("Failed to load layout", err)
+		return services.TemplateData{}, nil, err
+	}
+	op.Complete(fmt.Sprintf("Loaded Divi layout from %s", path))
+	return templateConfig, layout, nil
+}
+
+// loadTemplateConfig loads the Divi template configuration (see
+// templatePath). The file is decoded strictly and validated, and any problem
+// is returned as an error.
+func loadTemplateConfig(explicitPath, year string, l *logger.Logger) (services.TemplateData, error) {
+	path, err := templatePath(explicitPath, year)
+	if err != nil {
+		return services.TemplateData{}, err
 	}
 
 	op := l.StartOperation("load_template_config")
 	op.WithContext("year", year)
-	op.WithContext("template_path", templatePath)
+	op.WithContext("template_path", path)
 
-	templateConfig, err := services.LoadTemplateData(templatePath)
+	templateConfig, err := services.LoadTemplateData(path)
 	if err != nil {
 		op.Fail("Failed to load template configuration", err)
 		return services.TemplateData{}, err
 	}
 
-	op.Complete(fmt.Sprintf("Loaded template configuration from %s", templatePath))
+	op.Complete(fmt.Sprintf("Loaded template configuration from %s", path))
 	return templateConfig, nil
 }
 
