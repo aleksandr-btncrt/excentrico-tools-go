@@ -26,7 +26,7 @@ func TestSheetOptionsFromConfig(t *testing.T) {
 	}
 	a := &App{config: &config.Config{SheetTab: "2026", EditionPrefix: "Fest "}}
 	got := a.sheetOptions()
-	if got.DataRange() != "2026!A:ZZ" || got.Edition("2026") != "Fest 2026" {
+	if got.DataRange() != "'2026'!A:ZZ" || got.Edition("2026") != "Fest 2026" {
 		t.Errorf("configured options = %+v", got)
 	}
 }

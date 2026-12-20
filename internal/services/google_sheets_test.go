@@ -75,6 +75,23 @@ func TestParseXLSXRange_SheetNotFound(t *testing.T) {
 	}
 }
 
+func TestParseXLSXRange_QuotedTabWithSpaces(t *testing.T) {
+	data := buildTestXLSX(t, "NO SELEC", [][]string{{"TÍTULO ORIGINAL"}, {"Film A"}})
+
+	values, err := parseXLSXRange(data, "'NO SELEC'!A:ZZ")
+	if err != nil {
+		t.Fatalf("parseXLSXRange returned error: %v", err)
+	}
+	if len(values) != 2 || values[1][0] != "Film A" {
+		t.Fatalf("unexpected values: %v", values)
+	}
+
+	names, err := xlsxSheetNames(data)
+	if err != nil || len(names) != 1 || names[0] != "NO SELEC" {
+		t.Fatalf("xlsxSheetNames = %v, %v", names, err)
+	}
+}
+
 func TestParseXLSXRange_NoSheetSeparator(t *testing.T) {
 	data := buildTestXLSX(t, "TODO", [][]string{{"a", "b"}})
 

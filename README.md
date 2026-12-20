@@ -78,14 +78,19 @@ Then edit it, using `configuration.json.example` as a reference:
 | `image_config.quality` | no | `85` | JPEG quality of the copies |
 | `turso_config.database_url` | yes | — | `libsql://…turso.io` |
 | `turso_config.auth_token` | yes | — | Turso auth token |
-| `sheet_tab` | no | `TODO` | Sheet tab holding the films |
+| `sheet_tab` | no | `TODO` | Sheet tab holding the films (not the spreadsheet's file name) |
 | `edition_prefix` | no | `Excéntrico ` | `EDICIÓN` value = prefix + year (note the trailing space) |
 
 ¹ One of the two is required; prefer the application password.
 
 To check the configuration without writing anything, run
-`./excentrico-tools-go -check`. It tests WordPress authentication, the Turso
-connection and that the sheet's header row can be read.
+`./excentrico-tools-go -check -year 2027`. It tests WordPress authentication,
+the Turso connection and the sheet readiness (spreadsheet shared with the
+service account, `sheet_tab` present, required columns in row 1, rows for the
+edition). With `-year` or `-film` it also opens every selected film's
+`ENLACES` Drive folder and counts the usable images. A summary at the end
+lists every failed check and every film folder with an error or warning,
+with its sheet row and the fix.
 
 ## 5. Data conventions
 
@@ -249,7 +254,7 @@ Dates must be in `YYYY-MM-DD` format; an invalid date fails that film.
   -allow-partial
     	import-divi: write the files even when required parts were not detected
   -check
-    	Check WordPress auth, Turso connectivity and the sheet header row, then exit
+    	Check WordPress auth, Turso, sheet readiness (access, tab, columns, rows) and, with -year/-film, each film's ENLACES Drive folder, then exit
   -create-config
     	Create a default configuration file
   -debug

@@ -47,3 +47,30 @@ const (
 	// not a Film field and ends up in AdditionalFields.
 	ColName = "Name"
 )
+
+// RequiredColumns are the headers a processing run cannot do without: the
+// film's identity, the edition/section used for selection and the caption,
+// the directors and the ENLACES Drive folder with the images.
+var RequiredColumns = []string{
+	ColTituloOriginal,
+	ColDireccion,
+	ColEdicion,
+	ColSeccion,
+	ColEnlaces,
+}
+
+// MissingColumns returns the RequiredColumns absent from headers (exact
+// match after trimming, as RowToFilm does).
+func MissingColumns(headers []string) []string {
+	present := make(map[string]bool, len(headers))
+	for _, h := range headers {
+		present[h] = true
+	}
+	var missing []string
+	for _, c := range RequiredColumns {
+		if !present[c] {
+			missing = append(missing, c)
+		}
+	}
+	return missing
+}

@@ -118,6 +118,12 @@ func DownloadFile(ctx context.Context, driveService Client, fileID, destinationP
 	return nil
 }
 
+// IsAllowedFolder reports whether images in a Drive subfolder with this name
+// are used (Background, Featured Image, Stills, Dir; case-insensitive).
+func IsAllowedFolder(folderName string) bool {
+	return isAllowedFolder(folderName)
+}
+
 // isAllowedFolder checks if a folder name matches one of the allowed folders
 // Allowed folders: Background, Featured Image, Stills, Dir
 // Uses lowercase comparison for better matching

@@ -2,6 +2,9 @@ package sheet
 
 import "strings"
 
+// DefaultTab is the tab of the festival's spreadsheet that holds the films.
+const DefaultTab = "TODO"
+
 // Options describes where the films live in the spreadsheet.
 type Options struct {
 	// Tab is the sheet tab name, e.g. "TODO".
@@ -13,14 +16,21 @@ type Options struct {
 
 // DefaultOptions returns the layout of the festival's sheet.
 func DefaultOptions() Options {
-	return Options{Tab: "TODO", EditionPrefix: "Excéntrico "}
+	return Options{Tab: DefaultTab, EditionPrefix: "Excéntrico "}
+}
+
+// quotedTab returns the tab name in A1 notation: wrapped in single quotes
+// (needed for names with spaces such as "NO SELEC") with
+// embedded quotes doubled.
+func (o Options) quotedTab() string {
+	return "'" + strings.ReplaceAll(o.Tab, "'", "''") + "'"
 }
 
 // DataRange is the A1 range of the whole film table (header row included).
-func (o Options) DataRange() string { return o.Tab + "!A:ZZ" }
+func (o Options) DataRange() string { return o.quotedTab() + "!A:ZZ" }
 
 // HeaderRange is the A1 range of the header row.
-func (o Options) HeaderRange() string { return o.Tab + "!1:1" }
+func (o Options) HeaderRange() string { return o.quotedTab() + "!1:1" }
 
 // Edition returns the EDICIÓN value for year, e.g. "Excéntrico 2026".
 func (o Options) Edition(year string) string { return o.EditionPrefix + year }
