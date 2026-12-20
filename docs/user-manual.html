@@ -285,7 +285,7 @@ go build -o excentrico-tools-go .
   <tr><td><code>turso_config.auth_token</code></td><td>yes</td><td>Turso auth token</td></tr>
   <tr><td><code>image_config.max_width</code> / <code>max_height</code></td><td>no</td><td>Maximum size of the web copies (default 1920 × 1080)</td></tr>
   <tr><td><code>image_config.quality</code></td><td>no</td><td>JPEG quality of the web copies (default 85)</td></tr>
-  <tr><td><code>sheet_tab</code></td><td>no</td><td>Sheet tab that holds the films (default <code>TODO</code>)</td></tr>
+  <tr><td><code>sheet_tab</code></td><td>no</td><td>Sheet tab that holds the films (default <code>TODO</code>; the tab at the bottom of the sheet, not the file name)</td></tr>
   <tr><td><code>edition_prefix</code></td><td>no</td><td>Text before the year in the <code>EDICIÓN</code> column (default <code>Excéntrico </code>, with a trailing space)</td></tr>
 </table>
 <p>* One of the two passwords is required.</p>
@@ -294,11 +294,18 @@ go build -o excentrico-tools-go .
 <p>Before the first real run, test the connections. This command writes nothing:</p>
 <pre><code>./excentrico-tools-go -check -year 2027</code></pre>
 <p>
-  It checks the WordPress login, the database connection and that the sheet's
-  header row can be read. With <code>-year</code> it also validates
+  It checks the WordPress login, the database connection and that the sheet
+  is ready: the spreadsheet is shared with the service account, the
+  <code>sheet_tab</code> tab exists, the required columns are in row 1 and
+  there are rows for the edition. With <code>-year</code> (or
+  <code>-film</code>) it also opens every selected film's <code>ENLACES</code>
+  Drive folder and counts the images in its Background / Featured Image /
+  Stills / Dir subfolders. With <code>-year</code> it also validates
   <code>templates/&lt;year&gt;.json</code> and, if there is one, the imported
   layout, including a test render of a page. Each line starts with
-  <code>ok</code> or <code>FAIL</code>; the program exits with an error if
+  <code>ok</code>, <code>warn</code> or <code>FAIL</code>. A summary at the
+  end lists every failed check and every film whose folder has a problem,
+  with its sheet row and how to fix it; the program exits with an error if
   anything failed.
 </p>
 
@@ -637,7 +644,7 @@ logs/run-&lt;date-time&gt;.log                     detailed log of each run</cod
   <tr><td><code>-dry-run</code></td><td>Report what would happen; download, upload and write nothing</td></tr>
   <tr><td><code>-non-interactive</code></td><td>Never ask questions; use options and defaults</td></tr>
   <tr><td><code>-embed-images</code></td><td>Embed images in <code>divi_template.json</code> (default on; <code>-embed-images=false</code> for small files)</td></tr>
-  <tr><td><code>-check</code></td><td>Test WordPress, the database and the sheet (and, with <code>-year</code>, the template and layout), then exit</td></tr>
+  <tr><td><code>-check</code></td><td>Test WordPress, the database and the sheet readiness (and, with <code>-year</code>/<code>-film</code>, each film's Drive folder, the template and layout), then exit</td></tr>
   <tr><td><code>-create-config</code></td><td>Create a starting <code>configuration.json</code></td></tr>
   <tr><td><code>-divi-film &lt;path&gt;</code></td><td>import-divi: the Divi export of one film page</td></tr>
   <tr><td><code>-divi-entry &lt;id&gt;</code></td><td>import-divi: page to import when the export holds several</td></tr>

@@ -123,8 +123,25 @@ func TestOptionsSelect(t *testing.T) {
 			t.Errorf("Select(prefix=%q, year=%q, film=%q) = %q, want %q", tt.opts.EditionPrefix, tt.year, tt.film, got, tt.want)
 		}
 	}
-	if o.DataRange() != "TODO!A:ZZ" || o.HeaderRange() != "TODO!1:1" {
+	if o.DataRange() != "'TODO'!A:ZZ" || o.HeaderRange() != "'TODO'!1:1" {
 		t.Errorf("ranges = %q, %q", o.DataRange(), o.HeaderRange())
+	}
+	if got := (Options{Tab: "NO SELEC"}).DataRange(); got != "'NO SELEC'!A:ZZ" {
+		t.Errorf("tab with spaces: %q", got)
+	}
+	if got := (Options{Tab: "Bob's"}).DataRange(); got != "'Bob''s'!A:ZZ" {
+		t.Errorf("quote escaping: %q", got)
+	}
+}
+
+func TestMissingColumns(t *testing.T) {
+	all := append([]string{"X"}, RequiredColumns...)
+	if got := MissingColumns(all); len(got) != 0 {
+		t.Errorf("all present: missing %v", got)
+	}
+	got := MissingColumns([]string{ColTituloOriginal, ColEdicion, ColSeccion})
+	if strings.Join(got, "|") != ColDireccion+"|"+ColEnlaces {
+		t.Errorf("missing = %v", got)
 	}
 }
 

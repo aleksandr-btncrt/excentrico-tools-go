@@ -251,38 +251,6 @@ func (a *App) processFilms(ctx context.Context, films []*sheet.Film, opts Proces
 	return nil
 }
 
-// CheckResult is one line of the -check report.
-type CheckResult struct {
-	Name   string
-	Detail string
-	Err    error
-}
-
-// Check verifies WordPress authentication, Turso connectivity and that the
-// sheet's header row can be read. It never writes anything.
-func (a *App) Check(ctx context.Context) []CheckResult {
-	var results []CheckResult
-
-	user, err := a.wordpressService.TestConnection(ctx)
-	results = append(results, CheckResult{Name: "WordPress", Detail: "authenticated as " + user, Err: err})
-
-	err = a.tursoService.Ping(ctx)
-	results = append(results, CheckResult{Name: "Turso", Detail: "connected", Err: err})
-
-	data, err := a.sheetsService.ReadRange(ctx, a.config.GoogleSheetID, a.sheetOptions().HeaderRange())
-	detail := ""
-	if err == nil {
-		if len(data) == 0 {
-			err = errors.New("header row is empty")
-		} else {
-			detail = fmt.Sprintf("%d header columns", len(data[0]))
-		}
-	}
-	results = append(results, CheckResult{Name: "Google Sheet", Detail: detail, Err: err})
-
-	return results
-}
-
 // formatDirectors splits the director cell into names and joins them with
 // " & " in upper case. Only whole-word separators are replaced, so names that
 // contain the letter "y" keep it (previously "Maya" became "MA&A").

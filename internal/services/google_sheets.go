@@ -64,10 +64,46 @@ func (s *GoogleSheetsService) ReadRange(ctx context.Context, spreadsheetID, rang
 
 	resp, err := s.service.Spreadsheets.Values.Get(spreadsheetID, rangeStr).Context(ctx).Do()
 	if err != nil {
-		return nil, fmt.Errorf("failed to read range: %v", err)
+		return nil, fmt.Errorf("failed to read range %s: %w", rangeStr, err)
 	}
 
 	return resp.Values, nil
+}
+
+// SheetTabs returns the tab names of the spreadsheet, in order. Like
+// ReadRange it handles .xlsx files stored in Drive by parsing them locally.
+func (s *GoogleSheetsService) SheetTabs(ctx context.Context, spreadsheetID string) ([]string, error) {
+	if s.driveService != nil {
+		if file, err := s.driveService.GetFileMetadata(ctx, spreadsheetID); err == nil && file.MimeType == xlsxMimeType {
+			data, err := s.driveService.DownloadFileBytes(ctx, spreadsheetID)
+			if err != nil {
+				return nil, fmt.Errorf("failed to download xlsx file: %w", err)
+			}
+			return xlsxSheetNames(data)
+		}
+	}
+
+	resp, err := s.service.Spreadsheets.Get(spreadsheetID).Fields("sheets.properties.title").Context(ctx).Do()
+	if err != nil {
+		return nil, fmt.Errorf("failed to read spreadsheet tabs: %w", err)
+	}
+	tabs := make([]string, 0, len(resp.Sheets))
+	for _, sh := range resp.Sheets {
+		if sh.Properties != nil {
+			tabs = append(tabs, sh.Properties.Title)
+		}
+	}
+	return tabs, nil
+}
+
+// xlsxSheetNames lists the sheet names of raw xlsx bytes.
+func xlsxSheetNames(data []byte) ([]string, error) {
+	f, err := excelize.OpenReader(bytes.NewReader(data))
+	if err != nil {
+		return nil, fmt.Errorf("failed to open xlsx file: %w", err)
+	}
+	defer f.Close()
+	return f.GetSheetList(), nil
 }
 
 // readRangeFromXLSX downloads the file identified by fileID from Drive and
@@ -95,7 +131,11 @@ func parseXLSXRange(data []byte, rangeStr string) ([][]interface{}, error) {
 	if idx := strings.Index(rangeStr, "!"); idx != -1 {
 		sheetName = rangeStr[:idx]
 	}
-	sheetName = strings.Trim(sheetName, "'")
+	// A1 notation quotes names with spaces ('CHECK LIST PROGRAMACION') and
+	// doubles embedded quotes.
+	if len(sheetName) >= 2 && strings.HasPrefix(sheetName, "'") && strings.HasSuffix(sheetName, "'") {
+		sheetName = strings.ReplaceAll(sheetName[1:len(sheetName)-1], "''", "'")
+	}
 
 	rows, err := f.GetRows(sheetName)
 	if err != nil {

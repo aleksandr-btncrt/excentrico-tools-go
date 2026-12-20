@@ -89,7 +89,7 @@ func run() error {
 	filmFlag := flag.String("film", "", "Process only the film with this TÍTULO ORIGINAL (case-insensitive)")
 	nonInteractiveFlag := flag.Bool("non-interactive", false, "Never prompt; use flags and defaults")
 	dryRunFlag := flag.Bool("dry-run", false, "Read the sheet and report what would be processed; no downloads, uploads or writes")
-	checkFlag := flag.Bool("check", false, "Check WordPress auth, Turso connectivity and the sheet header row, then exit")
+	checkFlag := flag.Bool("check", false, "Check WordPress auth, Turso, sheet readiness (access, tab, columns, rows) and, with -year/-film, each film's ENLACES Drive folder, then exit")
 	// Default stays on (the current, Divi-import-validated behaviour) until an
 	// import without embedded images has been checked; see
 	// docs/plan/03-performance.md.
@@ -249,9 +249,11 @@ func run() error {
 	})
 }
 
-// runCheck prints one line per connectivity check and fails if any failed.
-// With -year or -template it also validates the template file and its
-// layout (when one exists).
+// runCheck prints one line per check and per film folder, then a summary
+// of every problem, and fails if any check or folder failed. With -year or
+// -template it also validates the template file and its layout (when one
+// exists); with -year or -film it verifies each selected film's ENLACES
+// Drive folder.
 func runCheck(ctx context.Context, cfg *config.Config, runtime *RuntimeOptions, l *logger.Logger) error {
 	application, err := app.New(cfg)
 	if err != nil {
@@ -260,22 +262,53 @@ func runCheck(ctx context.Context, cfg *config.Config, runtime *RuntimeOptions, 
 	defer application.Close()
 
 	op := l.StartOperation("check").Important()
-	failed := 0
-	results := application.Check(ctx)
+	op.WithContext("year", runtime.Year)
+	op.WithContext("film_filter", runtime.Film)
+	report := application.Check(ctx, app.CheckOptions{Year: runtime.Year, Film: runtime.Film})
 	if runtime.Year != "" || runtime.TemplatePath != "" {
-		results = append(results, checkTemplateFiles(runtime)...)
+		report.Results = append(report.Results, checkTemplateFiles(runtime)...)
 	}
-	for _, r := range results {
-		if r.Err != nil {
-			failed++
+	for _, r := range report.Results {
+		switch {
+		case r.Err != nil && r.Warn:
+			op.WithContext(r.Name, r.Err.Error())
+			l.Progress("warn %-13s %v", r.Name, r.Err)
+		case r.Err != nil:
 			op.WithContext(r.Name, r.Err.Error())
 			l.Progress("FAIL %-13s %v", r.Name, r.Err)
-			continue
+		default:
+			op.WithContext(r.Name, r.Detail)
+			l.Progress("ok   %-13s %s", r.Name, r.Detail)
 		}
-		op.WithContext(r.Name, r.Detail)
-		l.Progress("ok   %-13s %s", r.Name, r.Detail)
 	}
-	if failed > 0 {
+
+	var folderErrors, folderWarnings []string
+	for _, f := range report.Folders {
+		l.Progress("%s", f.FolderLine())
+		switch {
+		case f.Err != nil:
+			folderErrors = append(folderErrors, fmt.Sprintf("row %d %s: %v", f.Row, f.Title, f.Err))
+		case len(f.Warnings) > 0:
+			folderWarnings = append(folderWarnings, fmt.Sprintf("row %d %s: %s", f.Row, f.Title, strings.Join(f.Warnings, "; ")))
+		}
+	}
+	if report.FoldersChecked {
+		op.WithContext("folders_checked", len(report.Folders))
+		op.WithContext("folder_error_count", len(folderErrors))
+		op.WithContext("folder_warning_count", len(folderWarnings))
+		if len(folderErrors) > 0 {
+			op.WithContext("folder_errors", folderErrors)
+		}
+		if len(folderWarnings) > 0 {
+			op.WithContext("folder_warnings", folderWarnings)
+		}
+	}
+
+	for _, line := range report.SummaryLines() {
+		l.Progress("%s", line)
+	}
+
+	if failed := report.Failed(); failed > 0 {
 		err := fmt.Errorf("%d check(s) failed", failed)
 		op.Fail("Checks failed", err)
 		return err
