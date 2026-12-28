@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 type Config struct {
@@ -44,24 +45,81 @@ type TursoConfig struct {
 	AuthToken   string `json:"auth_token"`
 }
 
+// executableDir returns the directory containing the running binary, with
+// symlinks resolved. On macOS a program launched from Finder starts with the
+// working directory set to $HOME, so files shipped next to the binary must be
+// located relative to it rather than to the cwd.
+func executableDir() (string, error) {
+	execPath, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	if resolved, err := filepath.EvalSymlinks(execPath); err == nil {
+		execPath = resolved
+	}
+	return filepath.Dir(execPath), nil
+}
+
+// resolveCredentialsPath turns a (possibly relative) credentials path into an
+// absolute one. Relative paths are tried, in order, against the directory of
+// the configuration file, the working directory and the executable directory;
+// the first existing file wins.
+func resolveCredentialsPath(path, configDir string) (string, error) {
+	if filepath.IsAbs(path) {
+		if _, err := os.Stat(path); err != nil {
+			return "", fmt.Errorf("google credentials file not found at %s", path)
+		}
+		return path, nil
+	}
+
+	var bases []string
+	bases = append(bases, configDir)
+	if cwd, err := os.Getwd(); err == nil {
+		bases = append(bases, cwd)
+	}
+	if execDir, err := executableDir(); err == nil {
+		bases = append(bases, execDir)
+	}
+
+	var tried []string
+	seen := map[string]bool{}
+	for _, base := range bases {
+		candidate := filepath.Join(base, path)
+		if seen[candidate] {
+			continue
+		}
+		seen[candidate] = true
+		tried = append(tried, candidate)
+		if _, err := os.Stat(candidate); err == nil {
+			return candidate, nil
+		}
+	}
+	return "", fmt.Errorf("google credentials file %q not found (searched: %s)", path, strings.Join(tried, ", "))
+}
+
 func Load() (*Config, error) {
 	var configPath string
 
 	if _, err := os.Stat("configuration.json"); err == nil {
 		configPath = "configuration.json"
 	} else {
-		execPath, err := os.Executable()
+		execDir, err := executableDir()
 		if err != nil {
 			return nil, fmt.Errorf("failed to get executable path: %v", err)
 		}
 
-		execDir := filepath.Dir(execPath)
 		configPath = filepath.Join(execDir, "configuration.json")
 
 		if _, err := os.Stat(configPath); os.IsNotExist(err) {
 			configPath = "configuration.json"
 		}
 	}
+
+	absConfigPath, err := filepath.Abs(configPath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get absolute path for configuration: %v", err)
+	}
+	configDir := filepath.Dir(absConfigPath)
 
 	configData, err := os.ReadFile(configPath)
 	if err != nil {
@@ -112,17 +170,9 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("turso auth_token is required in configuration")
 	}
 
-	credentialsPath := cfg.GoogleCredentialsPath
-	if !filepath.IsAbs(credentialsPath) {
-		var err error
-		credentialsPath, err = filepath.Abs(credentialsPath)
-		if err != nil {
-			return nil, fmt.Errorf("failed to get absolute path for credentials: %v", err)
-		}
-	}
-
-	if _, err := os.Stat(credentialsPath); os.IsNotExist(err) {
-		return nil, fmt.Errorf("google credentials file not found at %s", credentialsPath)
+	credentialsPath, err := resolveCredentialsPath(cfg.GoogleCredentialsPath, configDir)
+	if err != nil {
+		return nil, err
 	}
 
 	cfg.GoogleCredentialsPath = credentialsPath

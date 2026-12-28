@@ -2,11 +2,38 @@ package main
 
 import (
 	"bufio"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"excentrico-tools-go/internal/services"
 )
+
+func TestChooseLaunchDir(t *testing.T) {
+	home := t.TempDir()    // macOS "Open With > Terminal" cwd
+	program := t.TempDir() // folder holding the binary
+
+	// Launched from $HOME: switch to the program folder.
+	if dir, ok := chooseLaunchDir(home, program); !ok || dir != program {
+		t.Errorf("from home: got (%q, %v), want (%q, true)", dir, ok, program)
+	}
+	// Already in the program folder: nothing to do.
+	if _, ok := chooseLaunchDir(program, program); ok {
+		t.Error("cwd == program dir: want no change")
+	}
+	// `go run` temporary binary: keep cwd.
+	if _, ok := chooseLaunchDir(home, filepath.Join(os.TempDir(), "go-build123", "exe")); ok {
+		t.Error("go run build: want no change")
+	}
+	// cwd holds its own configuration.json: respect it.
+	if err := os.WriteFile(filepath.Join(home, "configuration.json"), []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := chooseLaunchDir(home, program); ok {
+		t.Error("cwd with configuration.json: want no change")
+	}
+}
 
 func TestReadLine(t *testing.T) {
 	// Spaces inside a line are kept, blank lines and EOF (piped stdin with
