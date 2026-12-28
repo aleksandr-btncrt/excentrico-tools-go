@@ -70,10 +70,53 @@ func resolveAction(menu string) (string, error) {
 }
 
 func main() {
+	if dir, ok := launchDir(); ok {
+		if err := os.Chdir(dir); err != nil {
+			fmt.Fprintf(os.Stderr, "Warning: could not change to program directory %s: %v\n", dir, err)
+		}
+	}
 	if err := run(); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
+}
+
+// launchDir returns the directory the program should work in when it differs
+// from the current one. On macOS, "Open With > Terminal" (or a double-click in
+// Finder) starts the binary with the working directory set to $HOME, so
+// configuration.json, credentials.json, templates/, metadata/ and logs/ would
+// all be looked up in the home folder instead of next to the program.
+//
+// The working directory is kept when it already holds configuration.json
+// (the user deliberately ran the tool from a project folder) or when the
+// binary is a temporary `go run` build.
+func launchDir() (string, bool) {
+	cwd, err := os.Getwd()
+	if err != nil {
+		return "", false
+	}
+	execPath, err := os.Executable()
+	if err != nil {
+		return "", false
+	}
+	if resolved, err := filepath.EvalSymlinks(execPath); err == nil {
+		execPath = resolved
+	}
+	return chooseLaunchDir(cwd, filepath.Dir(execPath))
+}
+
+// chooseLaunchDir holds the decision logic of launchDir, split out for tests.
+func chooseLaunchDir(cwd, execDir string) (string, bool) {
+	if filepath.Clean(cwd) == filepath.Clean(execDir) {
+		return "", false
+	}
+	if strings.Contains(execDir, "go-build") {
+		return "", false
+	}
+	if _, err := os.Stat(filepath.Join(cwd, "configuration.json")); err == nil {
+		return "", false
+	}
+	return execDir, true
 }
 
 // run is the whole program; every failure is returned here so main has a
